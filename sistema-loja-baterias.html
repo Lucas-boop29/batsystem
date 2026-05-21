@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BatSystem</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #0e0f13; --surface: #16181f; --surface2: #1e2029;
+    --border: #2a2d3a; --accent: #f5a623; --text: #e8e9ef;
+    --muted: #6b7080; --green: #2ecc71; --red: #e74c3c;
+    --blue: #3498db; --bottom-bar: 64px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+  /* LOGIN */
+  #login-screen { position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:24px; }
+  .login-box { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:36px 28px; width:100%; max-width:380px; }
+  .login-logo { text-align:center; margin-bottom:32px; }
+  .login-logo h1 { font-family:'Bebas Neue',sans-serif; font-size:38px; color:var(--accent); letter-spacing:3px; line-height:1; }
+  .login-logo span { font-size:12px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
+  .login-field { margin-bottom:16px; }
+  .login-field label { display:block; font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+  .login-field input { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--text); padding:13px 14px; font-size:15px; font-family:'DM Sans',sans-serif; transition:border .2s; }
+  .login-field input:focus { outline:none; border-color:var(--accent); }
+  .login-btn { width:100%; padding:14px; background:var(--accent); color:#000; border:none; border-radius:10px; font-size:15px; font-weight:700; font-family:'DM Sans',sans-serif; cursor:pointer; margin-top:8px; transition:all .2s; }
+  .login-btn:active { transform:scale(.98); }
+  .login-error { background:rgba(231,76,60,.15); color:var(--red); border:1px solid rgba(231,76,60,.3); border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:14px; display:none; text-align:center; }
+
+  /* LOADING */
+  #loading-overlay { position:fixed; inset:0; z-index:8888; background:rgba(14,15,19,.85); display:none; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
+  #loading-overlay.show { display:flex; }
+  .spinner { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .loading-txt { font-size:13px; color:var(--muted); }
+
+  /* LAYOUT */
+  .layout { display:flex; min-height:100vh; }
+  .sidebar { width:230px; min-height:100vh; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; left:0; top:0; bottom:0; z-index:100; }
+  .logo { padding:28px 20px 20px; border-bottom:1px solid var(--border); }
+  .logo h1 { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--accent); letter-spacing:2px; line-height:1; }
+  .logo span { font-size:11px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
+  .sidebar-nav { padding:16px 0; flex:1; }
+  .nav-item { display:flex; align-items:center; gap:12px; padding:11px 20px; cursor:pointer; color:var(--muted); font-size:14px; font-weight:500; transition:all .2s; border-left:3px solid transparent; user-select:none; }
+  .nav-item:hover { color:var(--text); background:var(--surface2); }
+  .nav-item.active { color:var(--accent); background:rgba(245,166,35,.07); border-left-color:var(--accent); }
+  .nav-icon { font-size:18px; width:22px; text-align:center; }
+  .sidebar-footer { padding:16px 20px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); }
+  .main { margin-left:230px; flex:1; min-height:100vh; }
+  .topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
+  .topbar h2 { font-size:20px; font-weight:600; }
+  .topbar-date { font-size:13px; color:var(--muted); }
+  .content { padding:24px; padding-bottom:32px; }
+
+  /* BOTTOM NAV */
+  .bottom-nav { display:none; position:fixed; bottom:0; left:0; right:0; height:var(--bottom-bar); background:var(--surface); border-top:1px solid var(--border); z-index:200; justify-content:space-around; align-items:center; }
+  .bottom-nav-item { display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; flex:1; padding:8px 4px; color:var(--muted); font-size:10px; font-weight:500; transition:color .2s; user-select:none; }
+  .bottom-nav-item .bn-icon { font-size:20px; line-height:1; }
+  .bottom-nav-item.active { color:var(--accent); }
+
+  /* PAGES */
+  .page { display:none; }
+  .page.active { display:block; }
+
+  /* CARDS */
+  .cards-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:24px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .card-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+  .card-value { font-family:'Bebas Neue',sans-serif; font-size:32px; color:var(--accent); letter-spacing:1px; }
+  .card-sub { font-size:11px; color:var(--muted); margin-top:4px; }
+
+  /* SECTION */
+  .section { background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-bottom:20px; overflow:hidden; }
+  .section-header { padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .section-title { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; }
+  .section-title .dot { width:7px; height:7px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+  .section-body { padding:16px; }
+
+  /* TABS */
+  .tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+  .tab { padding:7px 14px; border-radius:8px; border:1px solid var(--border); cursor:pointer; font-size:13px; font-weight:500; color:var(--muted); background:transparent; transition:all .2s; font-family:'DM Sans',sans-serif; }
+  .tab.active { background:var(--accent); color:#000; border-color:var(--accent); font-weight:700; }
+
+  /* TABLE */
+  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { background:var(--surface2); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; padding:9px 12px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
+  td { padding:10px 12px; border-bottom:1px solid var(--border); }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:var(--surface2); }
+
+  /* BADGE */
+  .badge { display:inline-flex; align-items:center; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:600; white-space:nowrap; }
+  .badge-green { background:rgba(46,204,113,.15); color:var(--green); }
+  .badge-red { background:rgba(231,76,60,.15); color:var(--red); }
+  .badge-blue { background:rgba(52,152,219,.15); color:var(--blue); }
+
+  /* BUTTONS */
+  .btn { padding:9px 18px; border-radius:8px; border:none; cursor:pointer; font-size:13px; font-weight:600; font-family:'DM Sans',sans-serif; transition:all .2s; display:inline-flex; align-items:center; gap:6px; }
+  .btn-primary { background:var(--accent); color:#000; }
+  .btn-primary:active { transform:scale(.97); }
+  .btn-danger { background:var(--red); color:#fff; }
+  .btn-sm { padding:6px 12px; font-size:12px; }
+
+  /* FORM */
+  .form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:14px; }
+  .form-group { display:flex; flex-direction:column; gap:5px; }
+  .form-group label { font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
+  input,select,textarea { background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); padding:10px 12px; font-size:15px; font-family:'DM Sans',sans-serif; transition:border .2s; width:100%; }
+  input:focus,select:focus,textarea:focus { outline:none; border-color:var(--accent); }
+  select option { background:var(--surface2); }
+
+  /* MODAL */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:999; align-items:flex-end; justify-content:center; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:var(--surface); border:1px solid var(--border); border-radius:20px 20px 0 0; padding:24px 20px; width:100%; max-height:92vh; overflow-y:auto; animation:slideUp .25s ease; }
+  @keyframes slideUp { from{transform:translateY(60px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal-handle { width:40px; height:4px; background:var(--border); border-radius:4px; margin:0 auto 20px; }
+  .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+  .modal-header h3 { font-size:17px; font-weight:700; }
+  .close-btn { background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--muted); width:32px; height:32px; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; }
+
+  /* FINANCEIRO */
+  .fin-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+  .fin-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; align-items:center; gap:12px; }
+  .fin-icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .fin-icon.in { background:rgba(46,204,113,.15); }
+  .fin-icon.out { background:rgba(231,76,60,.15); }
+  .fin-icon.bal { background:rgba(245,166,35,.15); }
+  .fin-info .label { font-size:11px; color:var(--muted); margin-bottom:3px; }
+  .fin-info .val { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:1px; }
+  .val.green { color:var(--green); } .val.red { color:var(--red); } .val.yellow { color:var(--accent); }
+
+  /* GARANTIA */
+  .venc-ok { color:var(--green); font-weight:500; }
+  .venc-warn { color:var(--accent); font-weight:500; }
+  .venc-exp { color:var(--red); font-weight:500; }
+
+  /* EMPTY */
+  .empty { text-align:center; padding:32px 16px; color:var(--muted); font-size:14px; }
+  .empty-icon { font-size:36px; margin-bottom:10px; }
+
+  /* SEARCH */
+  .search-bar { position:relative; margin-bottom:14px; }
+  .search-bar input { padding-left:36px; }
+  .search-bar::before { content:'🔍'; position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:13px; z-index:1; }
+
+  /* AMPER GRID */
+  .amper-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:10px; margin-top:8px; }
+  .amper-card { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px 10px; text-align:center; cursor:pointer; transition:all .2s; }
+  .amper-card:active { transform:scale(.96); }
+  .amper-card:hover { border-color:var(--accent); }
+  .amper-val { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--accent); }
+  .amper-label { font-size:10px; color:var(--muted); margin-top:2px; }
+  .amper-stock { font-size:12px; margin-top:5px; font-weight:600; }
+
+  /* MOBILE CARDS */
+  .cli-cards { display:flex; flex-direction:column; gap:10px; }
+  .cli-card { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px; }
+  .cli-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+  .cli-name { font-weight:700; font-size:15px; }
+  .cli-vehicle { font-size:12px; color:var(--muted); margin-top:2px; }
+  .cli-row { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; color:var(--muted); margin-top:6px; }
+  .lanc-cards { display:flex; flex-direction:column; gap:10px; }
+  .lanc-card { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; align-items:center; gap:12px; }
+  .lanc-icon { font-size:22px; flex-shrink:0; }
+  .lanc-info { flex:1; min-width:0; }
+  .lanc-desc { font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lanc-date { font-size:12px; color:var(--muted); margin-top:2px; }
+  .lanc-val { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:1px; flex-shrink:0; }
+  .prod-cards { display:flex; flex-direction:column; gap:10px; }
+  .prod-card { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; align-items:center; gap:12px; }
+  .prod-info { flex:1; min-width:0; }
+  .prod-name { font-weight:700; font-size:14px; }
+  .prod-cat { font-size:12px; color:var(--muted); margin-top:2px; }
+  .prod-right { text-align:right; flex-shrink:0; }
+  .prod-qtd { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:1px; }
+  .prod-preco { font-size:12px; color:var(--muted); }
+
+  /* TOAST */
+  #toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 20px; font-size:13px; font-weight:500; z-index:9000; opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; }
+  #toast.show { opacity:1; }
+
+  /* RESPONSIVE */
+  @media(max-width:768px) {
+    .sidebar { display:none; }
+    .main { margin-left:0; padding-bottom:var(--bottom-bar); }
+    .bottom-nav { display:flex; }
+    .topbar { padding:12px 16px; }
+    .topbar h2 { font-size:17px; }
+    .topbar-date { display:none; }
+    .content { padding:16px; padding-bottom:calc(var(--bottom-bar) + 16px); }
+    .cards-row { grid-template-columns:1fr 1fr; gap:10px; }
+    .card { padding:14px; }
+    .card-value { font-size:28px; }
+    .modal-overlay { align-items:flex-end; }
+    .modal { border-radius:20px 20px 0 0; max-height:88vh; }
+    .table-desktop { display:none; }
+    .cards-mobile { display:block; }
+    .fin-row { grid-template-columns:1fr; gap:10px; }
+    .amper-grid { grid-template-columns:repeat(auto-fill,minmax(85px,1fr)); }
+  }
+  @media(min-width:769px) {
+    .table-desktop { display:block; }
+    .cards-mobile { display:none; }
+    .modal-overlay { align-items:center; }
+    .modal { border-radius:16px; max-width:520px; }
+    .modal-handle { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-txt">Carregando...</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <h1>⚡ BatSystem</h1>
+      <span>Acesso Restrito</span>
+    </div>
+    <div class="login-error" id="login-error">Usuário ou senha incorretos.</div>
+    <div class="login-field">
+      <label>Usuário</label>
+      <input type="text" id="login-user" placeholder="Digite seu usuário" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label>Senha</label>
+      <input type="password" id="login-pass" placeholder="Digite sua senha" autocomplete="current-password">
+    </div>
+    <button class="login-btn" onclick="fazerLogin()">Entrar</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="layout" id="app-layout" style="display:none">
+  <aside class="sidebar">
+    <div class="logo"><h1>⚡ BatSystem</h1><span>Gestão de Loja</span></div>
+    <nav class="sidebar-nav">
+      <div class="nav-item active" onclick="goPage('dashboard')"><span class="nav-icon">🏠</span> Dashboard</div>
+      <div class="nav-item" onclick="goPage('baterias')"><span class="nav-icon">🔋</span> Baterias</div>
+      <div class="nav-item" onclick="goPage('produtos')"><span class="nav-icon">📦</span> Mercadorias</div>
+      <div class="nav-item" onclick="goPage('financeiro')"><span class="nav-icon">💰</span> Financeiro</div>
+      <div class="nav-item" onclick="goPage('clientes')"><span class="nav-icon">👥</span> Clientes</div>
+    </nav>
+    <div class="sidebar-footer">v2.0 · AutoEnergy Baterias</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h2 id="page-title">Dashboard</h2>
+      <span class="topbar-date" id="topbar-date"></span>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="page active" id="page-dashboard">
+        <div class="cards-row">
+          <div class="card"><div class="card-label">Baterias</div><div class="card-value" id="dash-bat">—</div><div class="card-sub">No estoque</div></div>
+          <div class="card"><div class="card-label">Mercadorias</div><div class="card-value" id="dash-prod">—</div><div class="card-sub">Itens</div></div>
+          <div class="card"><div class="card-label">Clientes</div><div class="card-value" id="dash-cli">—</div><div class="card-sub">Cadastrados</div></div>
+          <div class="card"><div class="card-label">Saldo</div><div class="card-value" id="dash-saldo" style="font-size:22px">—</div><div class="card-sub">Total</div></div>
+        </div>
+        <div class="section">
+          <div class="section-header"><span class="section-title"><span class="dot"></span> Garantias a Vencer (30 dias)</span></div>
+          <div class="section-body">
+            <div class="table-wrap table-desktop"><table><thead><tr><th>Cliente</th><th>Veículo</th><th>Vencimento</th><th>Status</th></tr></thead><tbody id="dash-garantia-body"></tbody></table></div>
+            <div class="cards-mobile" id="dash-garantia-cards"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BATERIAS -->
+      <div class="page" id="page-baterias">
+        <div class="tabs">
+          <button class="tab active" onclick="batTab('carro')">🚗 Carro</button>
+          <button class="tab" onclick="batTab('moto')">🏍️ Moto</button>
+          <button class="tab" onclick="batTab('outras')">🔌 Outras</button>
+        </div>
+        <div id="bat-carro">
+          <div class="section">
+            <div class="section-header"><span class="section-title"><span class="dot"></span> Baterias de Carro</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat-carro')">+ Adicionar</button></div>
+            <div class="section-body"><div class="amper-grid" id="grid-carro"></div></div>
+          </div>
+        </div>
+        <div id="bat-moto" style="display:none">
+          <div class="section">
+            <div class="section-header"><span class="section-title"><span class="dot"></span> Baterias de Moto</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat-moto')">+ Adicionar</button></div>
+            <div class="section-body"><div class="amper-grid" id="grid-moto"></div></div>
+          </div>
+        </div>
+        <div id="bat-outras" style="display:none">
+          <div class="section">
+            <div class="section-header"><span class="section-title"><span class="dot"></span> Outras Baterias</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat-nova-cat')">+ Nova Categoria</button></div>
+            <div class="section-body" id="outras-body"><div class="empty"><div class="empty-icon">🔌</div>Nenhuma categoria ainda.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUTOS -->
+      <div class="page" id="page-produtos">
+        <div class="section">
+          <div class="section-header"><span class="section-title"><span class="dot"></span> Mercadorias</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-produto')">+ Adicionar</button></div>
+          <div class="section-body">
+            <div class="search-bar"><input type="text" placeholder="Buscar produto..." oninput="filtrarProdutos(this.value)"></div>
+            <div class="table-wrap table-desktop"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Qtd</th><th>Preço</th><th>Obs.</th><th></th></tr></thead><tbody id="produtos-tbody"></tbody></table></div>
+            <div class="cards-mobile prod-cards" id="produtos-cards"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FINANCEIRO -->
+      <div class="page" id="page-financeiro">
+        <div class="fin-row">
+          <div class="fin-card"><div class="fin-icon in">💵</div><div class="fin-info"><div class="label">Entradas</div><div class="val green" id="fin-entradas">R$ 0,00</div></div></div>
+          <div class="fin-card"><div class="fin-icon out">💸</div><div class="fin-info"><div class="label">Saídas</div><div class="val red" id="fin-saidas">R$ 0,00</div></div></div>
+        </div>
+        <div class="fin-card" style="margin-bottom:20px">
+          <div class="fin-icon bal">⚖️</div>
+          <div class="fin-info"><div class="label">Saldo Total</div><div class="val yellow" id="fin-saldo">R$ 0,00</div></div>
+        </div>
+        <div class="section">
+          <div class="section-header"><span class="section-title"><span class="dot"></span> Lançamentos</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-fin')">+ Lançamento</button></div>
+          <div class="section-body">
+            <div class="table-wrap table-desktop"><table><thead><tr><th>Data</th><th>Descrição</th><th>Tipo</th><th>Valor</th><th></th></tr></thead><tbody id="fin-tbody"></tbody></table></div>
+            <div class="cards-mobile lanc-cards" id="fin-cards"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLIENTES -->
+      <div class="page" id="page-clientes">
+        <div class="section">
+          <div class="section-header"><span class="section-title"><span class="dot"></span> Clientes</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-cliente')">+ Cliente</button></div>
+          <div class="section-body">
+            <div class="search-bar"><input type="text" placeholder="Buscar cliente..." oninput="filtrarClientes(this.value)"></div>
+            <div class="table-wrap table-desktop"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Veículo</th><th>Compra</th><th>Garantia</th><th>Status</th><th></th></tr></thead><tbody id="clientes-tbody"></tbody></table></div>
+            <div class="cards-mobile cli-cards" id="clientes-cards"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="bottom-nav-item active" onclick="goPage('dashboard')"><span class="bn-icon">🏠</span>Início</div>
+  <div class="bottom-nav-item" onclick="goPage('baterias')"><span class="bn-icon">🔋</span>Baterias</div>
+  <div class="bottom-nav-item" onclick="goPage('produtos')"><span class="bn-icon">📦</span>Produtos</div>
+  <div class="bottom-nav-item" onclick="goPage('financeiro')"><span class="bn-icon">💰</span>Financeiro</div>
+  <div class="bottom-nav-item" onclick="goPage('clientes')"><span class="bn-icon">👥</span>Clientes</div>
+</nav>
+
+<!-- MODAIS -->
+<div class="modal-overlay" id="modal-bat-carro">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3>🚗 Bateria de Carro</h3><button class="close-btn" onclick="closeModal('modal-bat-carro')">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label>Amperagem</label>
+        <select id="bc-amp"><option value="45A">45 Amperes</option><option value="50A">50 Amperes</option><option value="60A">60 Amperes</option><option value="70A">70 Amperes</option><option value="EFB">EFB</option><option value="outro">Outro</option></select>
+      </div>
+      <div class="form-group" id="bc-amp-custom-group" style="display:none"><label>Especifique</label><input type="text" id="bc-amp-custom" placeholder="Ex: 80A"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Quantidade</label><input type="number" id="bc-qtd" placeholder="0" min="0" inputmode="numeric"></div>
+      <div class="form-group"><label>Preço (R$)</label><input type="number" id="bc-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:16px"><label>Observação</label><input type="text" id="bc-obs" placeholder="Marca, modelo..."></div>
+    <button class="btn btn-primary" style="width:100%" onclick="salvarBatCarro()">Salvar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-bat-moto">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3>🏍️ Bateria de Moto</h3><button class="close-btn" onclick="closeModal('modal-bat-moto')">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label>Amperagem</label>
+        <select id="bm-amp"><option value="6A">6 Amperes</option><option value="7A">7 Amperes</option><option value="8A">8 Amperes</option><option value="10A">10 Amperes</option><option value="12A">12 Amperes</option><option value="outro">Outro</option></select>
+      </div>
+      <div class="form-group" id="bm-amp-custom-group" style="display:none"><label>Especifique</label><input type="text" id="bm-amp-custom" placeholder="Ex: 14A"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Quantidade</label><input type="number" id="bm-qtd" placeholder="0" min="0" inputmode="numeric"></div>
+      <div class="form-group"><label>Preço (R$)</label><input type="number" id="bm-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:16px"><label>Observação</label><input type="text" id="bm-obs" placeholder="Marca, modelo..."></div>
+    <button class="btn btn-primary" style="width:100%" onclick="salvarBatMoto()">Salvar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-bat-nova-cat">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3>🔌 Nova Categoria</h3><button class="close-btn" onclick="closeModal('modal-bat-nova-cat')">✕</button></div>
+    <div class="form-group" style="margin-bottom:12px"><label>Categoria</label><input type="text" id="nc-cat" placeholder="Ex: Caminhão, Náutica..."></div>
+    <div class="form-row">
+      <div class="form-group"><label>Amperagem</label><input type="text" id="nc-amp" placeholder="Ex: 150A"></div>
+      <div class="form-group"><label>Quantidade</label><input type="number" id="nc-qtd" placeholder="0" inputmode="numeric"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Preço (R$)</label><input type="number" id="nc-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
+      <div class="form-group"><label>Observação</label><input type="text" id="nc-obs" placeholder="Opcional"></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="salvarNovaCategoria()">Salvar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-produto">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3>📦 Adicionar Mercadoria</h3><button class="close-btn" onclick="closeModal('modal-produto')">✕</button></div>
+    <div class="form-group" style="margin-bottom:12px"><label>Produto</label>
+      <select id="prod-nome"><option value="">Selecionar...</option><option value="Escova Limpa Polo">Escova Limpa Polo</option><option value="Cabo Chupeta">Cabo Chupeta</option><option value="Limpa Contato">Limpa Contato</option><option value="Baterias Usadas">Baterias Usadas</option><option value="Casco">Casco</option><option value="outro">Outro</option></select>
+    </div>
+    <div class="form-group" id="prod-custom-group" style="display:none;margin-bottom:12px"><label>Nome</label><input type="text" id="prod-custom" placeholder="Nome do produto"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Categoria</label><input type="text" id="prod-cat" placeholder="Ex: Acessórios..."></div>
+      <div class="form-group"><label>Quantidade</label><input type="number" id="prod-qtd" placeholder="0" inputmode="numeric"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Preço (R$)</label><input type="number" id="prod-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
+      <div class="form-group"><label>Observação</label><input type="text" id="prod-obs" placeholder="Opcional"></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="salvarProduto()">Salvar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-fin">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3>💰 Novo Lançamento</h3><button class="close-btn" onclick="closeModal('modal-fin')">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label>Tipo</label><select id="fin-tipo"><option value="entrada">↑ Entrada</option><option value="saida">↓ Saída</option></select></div>
+      <div class="form-group"><label>Data</label><input type="date" id="fin-data"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px"><label>Descrição</label><input type="text" id="fin-desc" placeholder="Ex: Venda de bateria..."></div>
+    <div class="form-group" style="margin-bottom:16px"><label>Valor (R$)</label><input type="number" id="fin-valor" placeholder="0,00" step="0.01" min="0" inputmode="decimal"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="salvarLancamento()">Salvar</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3>👤 Novo Cliente</h3><button class="close-btn" onclick="closeModal('modal-cliente')">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label>Nome</label><input type="text" id="cli-nome" placeholder="Nome completo"></div>
+      <div class="form-group"><label>Telefone</label><input type="tel" id="cli-tel" placeholder="(00) 00000-0000" inputmode="tel"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px"><label>Modelo do Veículo</label><input type="text" id="cli-veiculo" placeholder="Ex: Fiat Uno 2018"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Data da Compra</label><input type="date" id="cli-compra"></div>
+      <div class="form-group"><label>Validade da Garantia</label><input type="date" id="cli-garantia"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:16px"><label>Observação</label><input type="text" id="cli-obs" placeholder="Opcional"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="salvarCliente()">Salvar</button>
+  </div>
+</div>
+
+<script>
+// ===== SUPABASE =====
+const SUPA_URL = 'https://thonjbjolibucccdcujj.supabase.co';
+const SUPA_KEY = 'sb_publishable_9D_cwYNBcLQOzVGm4vuHRw_ud8BUKB3';
+const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+// ===== LOGIN =====
+const USUARIO = 'AutoEnergy290';
+const SENHA = 'Bater.ia';
+
+function fazerLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const s = document.getElementById('login-pass').value;
+  if (u === USUARIO && s === SENHA) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-layout').style.display = 'flex';
+    sessionStorage.setItem('logado','1');
+    iniciarApp();
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+    document.getElementById('login-pass').value = '';
+  }
+}
+document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') fazerLogin(); });
+document.getElementById('login-user').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('login-pass').focus(); });
+if (sessionStorage.getItem('logado')==='1') {
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-layout').style.display='flex';
+  iniciarApp();
+}
+
+// ===== UTILS =====
+function loading(show) { document.getElementById('loading-overlay').classList.toggle('show', show); }
+function toast(msg, ok=true) {
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.color=ok?'var(--green)':'var(--red)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+function hoje() {
+  const d=new Date();
+  document.getElementById('topbar-date').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+}
+hoje(); setInterval(hoje,60000);
+
+function garantiaStatus(dataStr) {
+  const hj=new Date(); hj.setHours(0,0,0,0);
+  const g=new Date(dataStr+'T12:00:00');
+  const diff=Math.ceil((g-hj)/86400000);
+  if(diff<0) return{cls:'venc-exp',texto:'Vencida'};
+  if(diff<=30) return{cls:'venc-warn',texto:`${diff}d restantes`};
+  return{cls:'venc-ok',texto:g.toLocaleDateString('pt-BR')};
+}
+
+const pageNames={dashboard:'Dashboard',baterias:'Baterias',produtos:'Mercadorias',financeiro:'Financeiro',clientes:'Clientes'};
+const pageOrder=['dashboard','baterias','produtos','financeiro','clientes'];
+
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('page-title').textContent=pageNames[id];
+  document.querySelectorAll('.nav-item').forEach((n,i)=>n.classList.toggle('active',pageOrder[i]===id));
+  document.querySelectorAll('.bottom-nav-item').forEach((n,i)=>n.classList.toggle('active',pageOrder[i]===id));
+  if(id==='dashboard') carregarDashboard();
+  if(id==='baterias') carregarBaterias();
+  if(id==='produtos') carregarProdutos();
+  if(id==='financeiro') carregarFinanceiro();
+  if(id==='clientes') carregarClientes();
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  const t=new Date().toISOString().slice(0,10);
+  const fd=document.getElementById('fin-data'); if(fd&&!fd.value) fd.value=t;
+  const cc=document.getElementById('cli-compra'); if(cc&&!cc.value) cc.value=t;
+}
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// ===== BATERIAS =====
+let bateriasData=[];
+
+async function carregarBaterias() {
+  loading(true);
+  const {data}=await sb.from('baterias').select('*').order('id');
+  loading(false);
+  bateriasData=data||[];
+  renderBateriasCarro();
+  renderBateriasMoto();
+  renderOutras();
+}
+
+function batTab(t) {
+  ['carro','moto','outras'].forEach(x=>document.getElementById('bat-'+x).style.display=x===t?'block':'none');
+  document.querySelectorAll('.tab').forEach((tab,i)=>tab.classList.toggle('active',['carro','moto','outras'][i]===t));
+}
+
+function renderBateriasCarro() {
+  const amps=['45A','50A','60A','70A','EFB'];
+  const extras=bateriasData.filter(b=>b.tipo==='carro'&&!amps.includes(b.amp));
+  const todos=amps.map(a=>{ const f=bateriasData.find(b=>b.tipo==='carro'&&b.amp===a); return f||{amp:a,qtd:0,preco:0,obs:'',tipo:'carro'}; }).concat(extras);
+  document.getElementById('grid-carro').innerHTML=todos.map(b=>`
+    <div class="amper-card" onclick="editarBat('carro','${b.amp}')">
+      <div class="amper-val">${b.amp}</div><div class="amper-label">Carro</div>
+      <div class="amper-stock" style="color:${b.qtd>0?'var(--green)':'var(--red)'}">${b.qtd} un</div>
+      ${b.preco>0?`<div style="font-size:10px;color:var(--muted);margin-top:3px">R$${Number(b.preco).toFixed(2)}</div>`:''}
+    </div>`).join('');
+}
+
+function renderBateriasMoto() {
+  const amps=['6A','7A','8A','10A','12A'];
+  const extras=bateriasData.filter(b=>b.tipo==='moto'&&!amps.includes(b.amp));
+  const todos=amps.map(a=>{ const f=bateriasData.find(b=>b.tipo==='moto'&&b.amp===a); return f||{amp:a,qtd:0,preco:0,obs:'',tipo:'moto'}; }).concat(extras);
+  document.getElementById('grid-moto').innerHTML=todos.map(b=>`
+    <div class="amper-card" onclick="editarBat('moto','${b.amp}')">
+      <div class="amper-val">${b.amp}</div><div class="amper-label">Moto</div>
+      <div class="amper-stock" style="color:${b.qtd>0?'var(--green)':'var(--red)'}">${b.qtd} un</div>
+      ${b.preco>0?`<div style="font-size:10px;color:var(--muted);margin-top:3px">R$${Number(b.preco).toFixed(2)}</div>`:''}
+    </div>`).join('');
+}
+
+function renderOutras() {
+  const outras=bateriasData.filter(b=>b.tipo!=='carro'&&b.tipo!=='moto');
+  const body=document.getElementById('outras-body');
+  if(!outras.length){body.innerHTML='<div class="empty"><div class="empty-icon">🔌</div>Nenhuma categoria ainda.</div>';return;}
+  const g={};
+  outras.forEach(b=>{if(!g[b.tipo])g[b.tipo]=[];g[b.tipo].push(b);});
+  body.innerHTML=Object.entries(g).map(([cat,items])=>`
+    <div style="margin-bottom:18px">
+      <h4 style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">${cat}</h4>
+      <div class="amper-grid">${items.map(b=>`
+        <div class="amper-card" onclick="editarBat('${cat}','${b.amp}')">
+          <div class="amper-val">${b.amp}</div><div class="amper-label">${cat}</div>
+          <div class="amper-stock" style="color:${b.qtd>0?'var(--green)':'var(--red)'}">${b.qtd} un</div>
+          ${b.preco>0?`<div style="font-size:10px;color:var(--muted);margin-top:3px">R$${Number(b.preco).toFixed(2)}</div>`:''}
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+}
+
+async function editarBat(tipo, amp) {
+  const atual=bateriasData.find(b=>b.tipo===tipo&&b.amp===amp);
+  const nq=prompt(`Quantidade de ${amp} (${tipo}):`, atual?atual.qtd:0);
+  if(nq===null) return;
+  const np=prompt(`Preço unitário (R$):`, atual?atual.preco:0);
+  if(np===null) return;
+  loading(true);
+  if(atual) {
+    await sb.from('baterias').update({qtd:parseInt(nq)||0,preco:parseFloat(np)||0}).eq('id',atual.id);
+  } else {
+    await sb.from('baterias').insert({tipo,amp,qtd:parseInt(nq)||0,preco:parseFloat(np)||0,obs:''});
+  }
+  await carregarBaterias();
+  toast('✅ Bateria atualizada!');
+}
+
+document.getElementById('bc-amp').addEventListener('change',function(){document.getElementById('bc-amp-custom-group').style.display=this.value==='outro'?'flex':'none';});
+document.getElementById('bm-amp').addEventListener('change',function(){document.getElementById('bm-amp-custom-group').style.display=this.value==='outro'?'flex':'none';});
+
+async function salvarBatCarro() {
+  let amp=document.getElementById('bc-amp').value;
+  if(amp==='outro') amp=document.getElementById('bc-amp-custom').value.trim();
+  const qtd=parseInt(document.getElementById('bc-qtd').value)||0;
+  const preco=parseFloat(document.getElementById('bc-preco').value)||0;
+  const obs=document.getElementById('bc-obs').value;
+  if(!amp) return alert('Informe a amperagem.');
+  loading(true);
+  const ex=bateriasData.find(b=>b.tipo==='carro'&&b.amp===amp);
+  if(ex) await sb.from('baterias').update({qtd:ex.qtd+qtd,preco:preco||ex.preco,obs:obs||ex.obs}).eq('id',ex.id);
+  else await sb.from('baterias').insert({tipo:'carro',amp,qtd,preco,obs});
+  await carregarBaterias();
+  closeModal('modal-bat-carro');
+  ['bc-qtd','bc-preco','bc-obs','bc-amp-custom'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('bc-amp-custom-group').style.display='none';
+  toast('✅ Bateria salva!');
+}
+
+async function salvarBatMoto() {
+  let amp=document.getElementById('bm-amp').value;
+  if(amp==='outro') amp=document.getElementById('bm-amp-custom').value.trim();
+  const qtd=parseInt(document.getElementById('bm-qtd').value)||0;
+  const preco=parseFloat(document.getElementById('bm-preco').value)||0;
+  const obs=document.getElementById('bm-obs').value;
+  if(!amp) return alert('Informe a amperagem.');
+  loading(true);
+  const ex=bateriasData.find(b=>b.tipo==='moto'&&b.amp===amp);
+  if(ex) await sb.from('baterias').update({qtd:ex.qtd+qtd,preco:preco||ex.preco,obs:obs||ex.obs}).eq('id',ex.id);
+  else await sb.from('baterias').insert({tipo:'moto',amp,qtd,preco,obs});
+  await carregarBaterias();
+  closeModal('modal-bat-moto');
+  toast('✅ Bateria salva!');
+}
+
+async function salvarNovaCategoria() {
+  const cat=document.getElementById('nc-cat').value.trim();
+  const amp=document.getElementById('nc-amp').value.trim();
+  const qtd=parseInt(document.getElementById('nc-qtd').value)||0;
+  const preco=parseFloat(document.getElementById('nc-preco').value)||0;
+  const obs=document.getElementById('nc-obs').value;
+  if(!cat||!amp) return alert('Preencha categoria e amperagem.');
+  loading(true);
+  await sb.from('baterias').insert({tipo:cat,amp,qtd,preco,obs});
+  await carregarBaterias();
+  closeModal('modal-bat-nova-cat');
+  ['nc-cat','nc-amp','nc-qtd','nc-preco','nc-obs'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ Categoria salva!');
+}
+
+// ===== PRODUTOS =====
+let produtosData=[];
+
+async function carregarProdutos(filtro='') {
+  loading(true);
+  const {data}=await sb.from('produtos').select('*').order('id',{ascending:false});
+  loading(false);
+  produtosData=data||[];
+  renderProdutos(filtro);
+}
+
+document.getElementById('prod-nome').addEventListener('change',function(){document.getElementById('prod-custom-group').style.display=this.value==='outro'?'flex':'none';});
+
+async function salvarProduto() {
+  let nome=document.getElementById('prod-nome').value;
+  if(nome==='outro') nome=document.getElementById('prod-custom').value.trim();
+  const cat=document.getElementById('prod-cat').value.trim()||'Geral';
+  const qtd=parseInt(document.getElementById('prod-qtd').value)||0;
+  const preco=parseFloat(document.getElementById('prod-preco').value)||0;
+  const obs=document.getElementById('prod-obs').value;
+  if(!nome) return alert('Selecione ou informe o produto.');
+  loading(true);
+  await sb.from('produtos').insert({nome,cat,qtd,preco,obs});
+  await carregarProdutos();
+  closeModal('modal-produto');
+  ['prod-cat','prod-qtd','prod-preco','prod-obs','prod-custom'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('prod-nome').value='';
+  document.getElementById('prod-custom-group').style.display='none';
+  toast('✅ Produto salvo!');
+}
+
+function renderProdutos(filtro='') {
+  const lista=produtosData.filter(p=>!filtro||p.nome.toLowerCase().includes(filtro.toLowerCase())||p.cat.toLowerCase().includes(filtro.toLowerCase()));
+  const tbody=document.getElementById('produtos-tbody');
+  const cards=document.getElementById('produtos-cards');
+  if(!lista.length){
+    tbody.innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-icon">📦</div>Nenhum produto encontrado</div></td></tr>';
+    cards.innerHTML='<div class="empty"><div class="empty-icon">📦</div>Nenhum produto encontrado</div>';
+    return;
+  }
+  tbody.innerHTML=lista.map(p=>`<tr>
+    <td><strong>${p.nome}</strong></td>
+    <td><span class="badge badge-blue">${p.cat}</span></td>
+    <td><span style="color:${p.qtd>0?'var(--green)':'var(--red)'}">${p.qtd}</span></td>
+    <td>${p.preco>0?'R$'+Number(p.preco).toFixed(2):'—'}</td>
+    <td style="color:var(--muted);font-size:12px">${p.obs||'—'}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="deletarProduto(${p.id})">🗑</button></td>
+  </tr>`).join('');
+  cards.innerHTML=lista.map(p=>`
+    <div class="prod-card">
+      <div style="font-size:24px">📦</div>
+      <div class="prod-info"><div class="prod-name">${p.nome}</div><div class="prod-cat">${p.cat}${p.obs?' · '+p.obs:''}</div></div>
+      <div class="prod-right">
+        <div class="prod-qtd" style="color:${p.qtd>0?'var(--green)':'var(--red)'}">${p.qtd}</div>
+        <div class="prod-preco">${p.preco>0?'R$'+Number(p.preco).toFixed(2):'—'}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deletarProduto(${p.id})">🗑</button>
+    </div>`).join('');
+}
+
+async function deletarProduto(id) {
+  if(!confirm('Remover produto?')) return;
+  loading(true);
+  await sb.from('produtos').delete().eq('id',id);
+  await carregarProdutos();
+  toast('🗑 Produto removido!');
+}
+function filtrarProdutos(v){ renderProdutos(v); }
+
+// ===== FINANCEIRO =====
+let lancamentosData=[];
+
+async function carregarFinanceiro() {
+  loading(true);
+  const {data}=await sb.from('lancamentos').select('*').order('data',{ascending:false});
+  loading(false);
+  lancamentosData=data||[];
+  renderLancamentos();
+  updateTotaisFinanceiro();
+}
+
+async function salvarLancamento() {
+  const tipo=document.getElementById('fin-tipo').value;
+  const data=document.getElementById('fin-data').value;
+  const descricao=document.getElementById('fin-desc').value.trim();
+  const valor=parseFloat(document.getElementById('fin-valor').value)||0;
+  if(!descricao||!valor||!data) return alert('Preencha todos os campos.');
+  loading(true);
+  await sb.from('lancamentos').insert({tipo,data,descricao,valor});
+  await carregarFinanceiro();
+  closeModal('modal-fin');
+  ['fin-desc','fin-valor'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ Lançamento salvo!');
+}
+
+function renderLancamentos() {
+  const tbody=document.getElementById('fin-tbody');
+  const cards=document.getElementById('fin-cards');
+  if(!lancamentosData.length){
+    tbody.innerHTML='<tr><td colspan="5"><div class="empty"><div class="empty-icon">💰</div>Nenhum lançamento ainda</div></td></tr>';
+    cards.innerHTML='<div class="empty"><div class="empty-icon">💰</div>Nenhum lançamento ainda</div>';
+    return;
+  }
+  tbody.innerHTML=lancamentosData.map(l=>`<tr>
+    <td>${new Date(l.data+'T12:00:00').toLocaleDateString('pt-BR')}</td>
+    <td>${l.descricao}</td>
+    <td><span class="badge ${l.tipo==='entrada'?'badge-green':'badge-red'}">${l.tipo==='entrada'?'↑ Entrada':'↓ Saída'}</span></td>
+    <td style="font-weight:600;color:${l.tipo==='entrada'?'var(--green)':'var(--red)'}">R$ ${Number(l.valor).toFixed(2)}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="deletarLancamento(${l.id})">🗑</button></td>
+  </tr>`).join('');
+  cards.innerHTML=lancamentosData.map(l=>`
+    <div class="lanc-card">
+      <div class="lanc-icon">${l.tipo==='entrada'?'💵':'💸'}</div>
+      <div class="lanc-info">
+        <div class="lanc-desc">${l.descricao}</div>
+        <div class="lanc-date">${new Date(l.data+'T12:00:00').toLocaleDateString('pt-BR')}</div>
+      </div>
+      <div class="lanc-val" style="color:${l.tipo==='entrada'?'var(--green)':'var(--red)'}">R$${Number(l.valor).toFixed(2)}</div>
+      <button class="btn btn-danger btn-sm" onclick="deletarLancamento(${l.id})">🗑</button>
+    </div>`).join('');
+}
+
+function updateTotaisFinanceiro() {
+  const ent=lancamentosData.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+Number(l.valor),0);
+  const sai=lancamentosData.filter(l=>l.tipo==='saida').reduce((s,l)=>s+Number(l.valor),0);
+  const sal=ent-sai;
+  document.getElementById('fin-entradas').textContent='R$ '+ent.toFixed(2);
+  document.getElementById('fin-saidas').textContent='R$ '+sai.toFixed(2);
+  const el=document.getElementById('fin-saldo');
+  el.textContent='R$ '+sal.toFixed(2);
+  el.style.color=sal>=0?'var(--green)':'var(--red)';
+}
+
+async function deletarLancamento(id) {
+  if(!confirm('Remover lançamento?')) return;
+  loading(true);
+  await sb.from('lancamentos').delete().eq('id',id);
+  await carregarFinanceiro();
+  toast('🗑 Lançamento removido!');
+}
+
+// ===== CLIENTES =====
+let clientesData=[];
+
+async function carregarClientes(filtro='') {
+  loading(true);
+  const {data}=await sb.from('clientes').select('*').order('id',{ascending:false});
+  loading(false);
+  clientesData=data||[];
+  renderClientes(filtro);
+}
+
+async function salvarCliente() {
+  const nome=document.getElementById('cli-nome').value.trim();
+  const tel=document.getElementById('cli-tel').value.trim();
+  const veiculo=document.getElementById('cli-veiculo').value.trim();
+  const compra=document.getElementById('cli-compra').value;
+  const garantia=document.getElementById('cli-garantia').value;
+  const obs=document.getElementById('cli-obs').value;
+  if(!nome||!tel||!veiculo||!compra||!garantia) return alert('Preencha todos os campos obrigatórios.');
+  loading(true);
+  await sb.from('clientes').insert({nome,tel,veiculo,compra,garantia,obs});
+  await carregarClientes();
+  closeModal('modal-cliente');
+  ['cli-nome','cli-tel','cli-veiculo','cli-compra','cli-garantia','cli-obs'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ Cliente salvo!');
+}
+
+function renderClientes(filtro='') {
+  const lista=clientesData.filter(c=>!filtro||c.nome.toLowerCase().includes(filtro.toLowerCase())||c.tel.includes(filtro)||c.veiculo.toLowerCase().includes(filtro.toLowerCase()));
+  const tbody=document.getElementById('clientes-tbody');
+  const cards=document.getElementById('clientes-cards');
+  if(!lista.length){
+    tbody.innerHTML='<tr><td colspan="7"><div class="empty"><div class="empty-icon">👥</div>Nenhum cliente encontrado</div></td></tr>';
+    cards.innerHTML='<div class="empty"><div class="empty-icon">👥</div>Nenhum cliente encontrado</div>';
+    return;
+  }
+  tbody.innerHTML=lista.map(c=>{const s=garantiaStatus(c.garantia);return`<tr>
+    <td><strong>${c.nome}</strong>${c.obs?`<br><span style="font-size:11px;color:var(--muted)">${c.obs}</span>`:''}</td>
+    <td>${c.tel}</td><td>${c.veiculo}</td>
+    <td>${new Date(c.compra+'T12:00:00').toLocaleDateString('pt-BR')}</td>
+    <td>${new Date(c.garantia+'T12:00:00').toLocaleDateString('pt-BR')}</td>
+    <td><span class="${s.cls}">${s.texto}</span></td>
+    <td><button class="btn btn-danger btn-sm" onclick="deletarCliente(${c.id})">🗑</button></td>
+  </tr>`;}).join('');
+  cards.innerHTML=lista.map(c=>{const s=garantiaStatus(c.garantia);return`
+    <div class="cli-card">
+      <div class="cli-card-header">
+        <div><div class="cli-name">${c.nome}</div><div class="cli-vehicle">🚗 ${c.veiculo}</div></div>
+        <button class="btn btn-danger btn-sm" onclick="deletarCliente(${c.id})">🗑</button>
+      </div>
+      <div class="cli-row">
+        <span>📞 ${c.tel}</span>
+        <span>🛒 ${new Date(c.compra+'T12:00:00').toLocaleDateString('pt-BR')}</span>
+        <span>🛡️ <span class="${s.cls}">${s.texto}</span></span>
+      </div>
+      ${c.obs?`<div style="font-size:12px;color:var(--muted);margin-top:6px">${c.obs}</div>`:''}
+    </div>`;}).join('');
+}
+
+async function deletarCliente(id) {
+  if(!confirm('Remover cliente?')) return;
+  loading(true);
+  await sb.from('clientes').delete().eq('id',id);
+  await carregarClientes();
+  toast('🗑 Cliente removido!');
+}
+function filtrarClientes(v){ renderClientes(v); }
+
+// ===== DASHBOARD =====
+async function carregarDashboard() {
+  loading(true);
+  const [rb,rp,rc,rl]=await Promise.all([
+    sb.from('baterias').select('qtd'),
+    sb.from('produtos').select('id'),
+    sb.from('clientes').select('*'),
+    sb.from('lancamentos').select('tipo,valor'),
+  ]);
+  loading(false);
+  const totalBat=(rb.data||[]).reduce((s,b)=>s+b.qtd,0);
+  document.getElementById('dash-bat').textContent=totalBat;
+  document.getElementById('dash-prod').textContent=(rp.data||[]).length;
+  document.getElementById('dash-cli').textContent=(rc.data||[]).length;
+  const ent=(rl.data||[]).filter(l=>l.tipo==='entrada').reduce((s,l)=>s+Number(l.valor),0);
+  const sai=(rl.data||[]).filter(l=>l.tipo==='saida').reduce((s,l)=>s+Number(l.valor),0);
+  const sal=ent-sai;
+  const elS=document.getElementById('dash-saldo');
+  elS.textContent='R$'+sal.toFixed(0);
+  elS.style.color=sal>=0?'var(--accent)':'var(--red)';
+  // garantias
+  const hj=new Date(); hj.setHours(0,0,0,0);
+  const prox=(rc.data||[]).filter(c=>{const d=new Date(c.garantia+'T12:00:00');const df=Math.ceil((d-hj)/86400000);return df>=0&&df<=30;});
+  const tbody=document.getElementById('dash-garantia-body');
+  const gcards=document.getElementById('dash-garantia-cards');
+  if(!prox.length){
+    tbody.innerHTML='<tr><td colspan="4"><div class="empty"><div class="empty-icon">✅</div>Nenhuma garantia vencendo em breve</div></td></tr>';
+    gcards.innerHTML='<div class="empty"><div class="empty-icon">✅</div>Nenhuma garantia vencendo em breve</div>';
+  } else {
+    tbody.innerHTML=prox.map(c=>{const s=garantiaStatus(c.garantia);return`<tr><td>${c.nome}</td><td>${c.veiculo}</td><td>${new Date(c.garantia+'T12:00:00').toLocaleDateString('pt-BR')}</td><td><span class="${s.cls}">${s.texto}</span></td></tr>`;}).join('');
+    gcards.innerHTML=`<div class="cli-cards">${prox.map(c=>{const s=garantiaStatus(c.garantia);return`<div class="cli-card"><div class="cli-name">${c.nome}</div><div class="cli-vehicle">🚗 ${c.veiculo}</div><div class="cli-row" style="margin-top:6px"><span>🛡️ <span class="${s.cls}">${s.texto}</span></span></div></div>`;}).join('')}</div>`;
+  }
+}
+
+// ===== INIT =====
+async function iniciarApp() {
+  await carregarDashboard();
+  await carregarBaterias();
+}
+</script>
+</body>
+</html>
