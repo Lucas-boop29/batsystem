@@ -3,242 +3,243 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BatSystem</title>
+<title>BatSystem — AutoEnergy</title>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-  :root {
-    --bg: #0e0f13; --surface: #16181f; --surface2: #1e2029;
-    --border: #2a2d3a; --accent: #f5a623; --text: #e8e9ef;
-    --muted: #6b7080; --green: #2ecc71; --red: #e74c3c;
-    --blue: #3498db; --bottom-bar: 64px;
-  }
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+:root {
+  --bg:#0e0f13; --surface:#16181f; --surface2:#1e2029;
+  --border:#2a2d3a; --accent:#f5a623; --text:#e8e9ef;
+  --muted:#6b7080; --green:#2ecc71; --red:#e74c3c; --blue:#3498db;
+  --bottom-bar:64px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
 
-  /* LOGIN */
-  #login-screen { position:fixed; inset:0; z-index:9999; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:24px; }
-  .login-box { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:36px 28px; width:100%; max-width:380px; }
-  .login-logo { text-align:center; margin-bottom:32px; }
-  .login-logo h1 { font-family:'Bebas Neue',sans-serif; font-size:38px; color:var(--accent); letter-spacing:3px; line-height:1; }
-  .login-logo span { font-size:12px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
-  .login-field { margin-bottom:16px; }
-  .login-field label { display:block; font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
-  .login-field input { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:10px; color:var(--text); padding:13px 14px; font-size:15px; font-family:'DM Sans',sans-serif; transition:border .2s; }
-  .login-field input:focus { outline:none; border-color:var(--accent); }
-  .login-btn { width:100%; padding:14px; background:var(--accent); color:#000; border:none; border-radius:10px; font-size:15px; font-weight:700; font-family:'DM Sans',sans-serif; cursor:pointer; margin-top:8px; transition:all .2s; }
-  .login-btn:active { transform:scale(.98); }
-  .login-error { background:rgba(231,76,60,.15); color:var(--red); border:1px solid rgba(231,76,60,.3); border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:14px; display:none; text-align:center; }
+/* LOGIN */
+#login-screen{position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px 28px;width:100%;max-width:380px;}
+.login-logo{text-align:center;margin-bottom:32px;}
+.login-logo h1{font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--accent);letter-spacing:3px;line-height:1;}
+.login-logo span{font-size:12px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.login-field{margin-bottom:16px;}
+.login-field label{display:block;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.login-field input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:13px 14px;font-size:15px;font-family:'DM Sans',sans-serif;}
+.login-field input:focus{outline:none;border-color:var(--accent);}
+.login-btn{width:100%;padding:14px;background:var(--accent);color:#000;border:none;border-radius:10px;font-size:15px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:8px;}
+.login-error{background:rgba(231,76,60,.15);color:var(--red);border:1px solid rgba(231,76,60,.3);border-radius:8px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:none;text-align:center;}
 
-  /* LOADING */
-  #loading-overlay { position:fixed; inset:0; z-index:8888; background:rgba(14,15,19,.85); display:none; align-items:center; justify-content:center; flex-direction:column; gap:16px; }
-  #loading-overlay.show { display:flex; }
-  .spinner { width:40px; height:40px; border:3px solid var(--border); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; }
-  @keyframes spin { to { transform:rotate(360deg); } }
-  .loading-txt { font-size:13px; color:var(--muted); }
+/* LOADING */
+#loading-overlay{position:fixed;inset:0;z-index:8888;background:rgba(14,15,19,.85);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+#loading-overlay.show{display:flex;}
+.spinner{width:40px;height:40px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-txt{font-size:13px;color:var(--muted);}
 
-  /* LAYOUT */
-  .layout { display:flex; min-height:100vh; }
-  .sidebar { width:230px; min-height:100vh; background:var(--surface); border-right:1px solid var(--border); display:flex; flex-direction:column; position:fixed; left:0; top:0; bottom:0; z-index:100; }
-  .logo { padding:28px 20px 20px; border-bottom:1px solid var(--border); }
-  .logo h1 { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--accent); letter-spacing:2px; line-height:1; }
-  .logo span { font-size:11px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; }
-  .sidebar-nav { padding:16px 0; flex:1; }
-  .nav-item { display:flex; align-items:center; gap:12px; padding:11px 20px; cursor:pointer; color:var(--muted); font-size:14px; font-weight:500; transition:all .2s; border-left:3px solid transparent; user-select:none; }
-  .nav-item:hover { color:var(--text); background:var(--surface2); }
-  .nav-item.active { color:var(--accent); background:rgba(245,166,35,.07); border-left-color:var(--accent); }
-  .nav-icon { font-size:18px; width:22px; text-align:center; }
-  .sidebar-footer { padding:16px 20px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); }
-  .main { margin-left:230px; flex:1; min-height:100vh; }
-  .topbar { background:var(--surface); border-bottom:1px solid var(--border); padding:16px 24px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; }
-  .topbar h2 { font-size:20px; font-weight:600; }
-  .topbar-date { font-size:13px; color:var(--muted); }
-  .content { padding:24px; padding-bottom:32px; }
+/* LAYOUT */
+.layout{display:flex;min-height:100vh;}
+.sidebar{width:230px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100;}
+.logo{padding:28px 20px 20px;border-bottom:1px solid var(--border);}
+.logo h1{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--accent);letter-spacing:2px;line-height:1;}
+.logo span{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.sidebar-nav{padding:16px 0;flex:1;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 20px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500;transition:all .2s;border-left:3px solid transparent;user-select:none;}
+.nav-item:hover{color:var(--text);background:var(--surface2);}
+.nav-item.active{color:var(--accent);background:rgba(245,166,35,.07);border-left-color:var(--accent);}
+.nav-icon{font-size:18px;width:22px;text-align:center;}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);}
+.main{margin-left:230px;flex:1;min-height:100vh;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;}
+.topbar h2{font-size:20px;font-weight:600;}
+.topbar-date{font-size:13px;color:var(--muted);}
+.content{padding:24px;padding-bottom:32px;}
 
-  /* BOTTOM NAV */
-  .bottom-nav { display:none; position:fixed; bottom:0; left:0; right:0; height:var(--bottom-bar); background:var(--surface); border-top:1px solid var(--border); z-index:200; justify-content:space-around; align-items:center; }
-  .bottom-nav-item { display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; flex:1; padding:8px 4px; color:var(--muted); font-size:10px; font-weight:500; transition:color .2s; user-select:none; }
-  .bottom-nav-item .bn-icon { font-size:20px; line-height:1; }
-  .bottom-nav-item.active { color:var(--accent); }
+/* BOTTOM NAV */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;height:var(--bottom-bar);background:var(--surface);border-top:1px solid var(--border);z-index:200;justify-content:space-around;align-items:center;}
+.bottom-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;flex:1;padding:6px 2px;color:var(--muted);font-size:9px;font-weight:500;transition:color .2s;user-select:none;}
+.bottom-nav-item .bn-icon{font-size:18px;line-height:1;}
+.bottom-nav-item.active{color:var(--accent);}
 
-  /* PAGES */
-  .page { display:none; }
-  .page.active { display:block; }
+/* PAGES */
+.page{display:none;}
+.page.active{display:block;}
 
-  /* CARDS */
-  .cards-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:24px; }
-  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; }
-  .card-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
-  .card-value { font-family:'Bebas Neue',sans-serif; font-size:32px; color:var(--accent); letter-spacing:1px; }
-  .card-sub { font-size:11px; color:var(--muted); margin-top:4px; }
+/* CARDS */
+.cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;}
+.card-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+.card-value{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--accent);letter-spacing:1px;}
+.card-sub{font-size:11px;color:var(--muted);margin-top:4px;}
 
-  /* SECTION */
-  .section { background:var(--surface); border:1px solid var(--border); border-radius:12px; margin-bottom:20px; overflow:hidden; }
-  .section-header { padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
-  .section-title { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; }
-  .section-title .dot { width:7px; height:7px; border-radius:50%; background:var(--accent); flex-shrink:0; }
-  .section-body { padding:16px; }
+/* SECTION */
+.section{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:20px;overflow:hidden;}
+.section-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.section-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.section-title .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0;}
+.section-body{padding:16px;}
 
-  /* TABS */
-  .tabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
-  .tab { padding:7px 14px; border-radius:8px; border:1px solid var(--border); cursor:pointer; font-size:13px; font-weight:500; color:var(--muted); background:transparent; transition:all .2s; font-family:'DM Sans',sans-serif; }
-  .tab.active { background:var(--accent); color:#000; border-color:var(--accent); font-weight:700; }
+/* TABS */
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.tab{padding:7px 14px;border-radius:8px;border:1px solid var(--border);cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);background:transparent;transition:all .2s;font-family:'DM Sans',sans-serif;}
+.tab.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700;}
 
-  /* TABLE */
-  .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  table { width:100%; border-collapse:collapse; font-size:13px; }
-  th { background:var(--surface2); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.5px; padding:9px 12px; text-align:left; border-bottom:1px solid var(--border); white-space:nowrap; }
-  td { padding:10px 12px; border-bottom:1px solid var(--border); }
-  tr:last-child td { border-bottom:none; }
-  tr:hover td { background:var(--surface2); }
+/* TABLE */
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:var(--surface2);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:10px 12px;border-bottom:1px solid var(--border);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--surface2);}
 
-  /* BADGE */
-  .badge { display:inline-flex; align-items:center; padding:2px 9px; border-radius:20px; font-size:11px; font-weight:600; white-space:nowrap; }
-  .badge-green { background:rgba(46,204,113,.15); color:var(--green); }
-  .badge-red { background:rgba(231,76,60,.15); color:var(--red); }
-  .badge-blue { background:rgba(52,152,219,.15); color:var(--blue); }
+/* BADGE */
+.badge{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
+.badge-green{background:rgba(46,204,113,.15);color:var(--green);}
+.badge-red{background:rgba(231,76,60,.15);color:var(--red);}
+.badge-blue{background:rgba(52,152,219,.15);color:var(--blue);}
+.badge-yellow{background:rgba(245,166,35,.15);color:var(--accent);}
 
-  /* BUTTONS */
-  .btn { padding:9px 18px; border-radius:8px; border:none; cursor:pointer; font-size:13px; font-weight:600; font-family:'DM Sans',sans-serif; transition:all .2s; display:inline-flex; align-items:center; gap:6px; }
-  .btn-primary { background:var(--accent); color:#000; }
-  .btn-primary:active { transform:scale(.97); }
-  .btn-danger { background:var(--red); color:#fff; }
-  .btn-sm { padding:6px 12px; font-size:12px; }
+/* BUTTONS */
+.btn{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;transition:all .2s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-primary:active{transform:scale(.97);}
+.btn-danger{background:var(--red);color:#fff;}
+.btn-success{background:var(--green);color:#000;}
+.btn-sm{padding:6px 12px;font-size:12px;}
 
-  /* FORM */
-  .form-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:14px; }
-  .form-group { display:flex; flex-direction:column; gap:5px; }
-  .form-group label { font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.5px; }
-  input,select,textarea { background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--text); padding:10px 12px; font-size:15px; font-family:'DM Sans',sans-serif; transition:border .2s; width:100%; }
-  input:focus,select:focus,textarea:focus { outline:none; border-color:var(--accent); }
-  select option { background:var(--surface2); }
+/* FORM */
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:14px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+input,select,textarea{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:15px;font-family:'DM Sans',sans-serif;transition:border .2s;width:100%;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);}
+select option{background:var(--surface2);}
 
-  /* MODAL */
-  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:999; align-items:flex-end; justify-content:center; }
-  .modal-overlay.open { display:flex; }
-  .modal { background:var(--surface); border:1px solid var(--border); border-radius:20px 20px 0 0; padding:24px 20px; width:100%; max-height:92vh; overflow-y:auto; animation:slideUp .25s ease; }
-  @keyframes slideUp { from{transform:translateY(60px);opacity:0} to{transform:translateY(0);opacity:1} }
-  .modal-handle { width:40px; height:4px; background:var(--border); border-radius:4px; margin:0 auto 20px; }
-  .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
-  .modal-header h3 { font-size:17px; font-weight:700; }
-  .close-btn { background:var(--surface2); border:1px solid var(--border); border-radius:8px; color:var(--muted); width:32px; height:32px; cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; }
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:999;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:24px 20px;width:100%;max-height:92vh;overflow-y:auto;animation:slideUp .25s ease;}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 20px;}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.modal-header h3{font-size:17px;font-weight:700;}
+.close-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--muted);width:32px;height:32px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
 
-  /* FINANCEIRO */
-  .fin-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
-  .fin-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; align-items:center; gap:12px; }
-  .fin-icon { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
-  .fin-icon.in { background:rgba(46,204,113,.15); }
-  .fin-icon.out { background:rgba(231,76,60,.15); }
-  .fin-icon.bal { background:rgba(245,166,35,.15); }
-  .fin-info .label { font-size:11px; color:var(--muted); margin-bottom:3px; }
-  .fin-info .val { font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:1px; }
-  .val.green { color:var(--green); } .val.red { color:var(--red); } .val.yellow { color:var(--accent); }
+/* FINANCEIRO */
+.fin-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.fin-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:12px;}
+.fin-icon{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.fin-icon.in{background:rgba(46,204,113,.15);}
+.fin-icon.out{background:rgba(231,76,60,.15);}
+.fin-icon.bal{background:rgba(245,166,35,.15);}
+.fin-info .label{font-size:11px;color:var(--muted);margin-bottom:3px;}
+.fin-info .val{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:1px;}
+.val.green{color:var(--green);}.val.red{color:var(--red);}.val.yellow{color:var(--accent);}
 
-  /* GARANTIA */
-  .venc-ok { color:var(--green); font-weight:500; }
-  .venc-warn { color:var(--accent); font-weight:500; }
-  .venc-exp { color:var(--red); font-weight:500; }
+/* GARANTIA */
+.venc-ok{color:var(--green);font-weight:500;}
+.venc-warn{color:var(--accent);font-weight:500;}
+.venc-exp{color:var(--red);font-weight:500;}
 
-  /* EMPTY */
-  .empty { text-align:center; padding:32px 16px; color:var(--muted); font-size:14px; }
-  .empty-icon { font-size:36px; margin-bottom:10px; }
+/* EMPTY */
+.empty{text-align:center;padding:32px 16px;color:var(--muted);font-size:14px;}
+.empty-icon{font-size:36px;margin-bottom:10px;}
 
-  /* SEARCH */
-  .search-bar { position:relative; margin-bottom:14px; }
-  .search-bar input { padding-left:36px; }
-  .search-bar::before { content:'🔍'; position:absolute; left:10px; top:50%; transform:translateY(-50%); font-size:13px; z-index:1; }
+/* SEARCH */
+.search-bar{position:relative;margin-bottom:14px;}
+.search-bar input{padding-left:36px;}
+.search-bar::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;z-index:1;}
 
-  /* AMPER GRID */
-  .amper-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:10px; margin-top:8px; }
-  .amper-card { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px 10px; text-align:center; cursor:pointer; transition:all .2s; }
-  .amper-card:active { transform:scale(.96); }
-  .amper-card:hover { border-color:var(--accent); }
-  .amper-val { font-family:'Bebas Neue',sans-serif; font-size:26px; color:var(--accent); }
-  .amper-label { font-size:10px; color:var(--muted); margin-top:2px; }
-  .amper-stock { font-size:12px; margin-top:5px; font-weight:600; }
+/* BATERIA LISTA */
+.bat-lista{display:flex;flex-direction:column;gap:8px;}
+.bat-item{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;}
+.bat-item-amp{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent);min-width:60px;}
+.bat-item-info{flex:1;min-width:0;}
+.bat-item-marca{font-weight:700;font-size:14px;}
+.bat-item-desc{font-size:12px;color:var(--muted);margin-top:2px;}
+.bat-item-tipo{font-size:11px;color:var(--muted);}
+.bat-item-right{text-align:right;flex-shrink:0;}
+.bat-item-qtd{font-family:'Bebas Neue',sans-serif;font-size:24px;}
+.bat-item-preco{font-size:12px;color:var(--muted);}
+.bat-item-actions{display:flex;gap:6px;flex-shrink:0;}
 
-  /* MOBILE CARDS */
-  .cli-cards { display:flex; flex-direction:column; gap:10px; }
-  .cli-card { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px; }
-  .cli-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
-  .cli-name { font-weight:700; font-size:15px; }
-  .cli-vehicle { font-size:12px; color:var(--muted); margin-top:2px; }
-  .cli-row { display:flex; flex-wrap:wrap; gap:8px; font-size:12px; color:var(--muted); margin-top:6px; }
-  .lanc-cards { display:flex; flex-direction:column; gap:10px; }
-  .lanc-card { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; align-items:center; gap:12px; }
-  .lanc-icon { font-size:22px; flex-shrink:0; }
-  .lanc-info { flex:1; min-width:0; }
-  .lanc-desc { font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .lanc-date { font-size:12px; color:var(--muted); margin-top:2px; }
-  .lanc-val { font-family:'Bebas Neue',sans-serif; font-size:20px; letter-spacing:1px; flex-shrink:0; }
-  .prod-cards { display:flex; flex-direction:column; gap:10px; }
-  .prod-card { background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; align-items:center; gap:12px; }
-  .prod-info { flex:1; min-width:0; }
-  .prod-name { font-weight:700; font-size:14px; }
-  .prod-cat { font-size:12px; color:var(--muted); margin-top:2px; }
-  .prod-right { text-align:right; flex-shrink:0; }
-  .prod-qtd { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:1px; }
-  .prod-preco { font-size:12px; color:var(--muted); }
+/* VENDA */
+.venda-resumo{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;}
+.venda-resumo-title{font-size:13px;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.5px;}
+.venda-item-lista{display:flex;flex-direction:column;gap:8px;}
+.venda-item{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:8px;}
+.venda-item-nome{font-weight:600;font-size:14px;}
+.venda-item-sub{font-size:12px;color:var(--muted);}
+.venda-item-val{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);}
+.venda-total{display:flex;justify-content:space-between;align-items:center;padding:12px 0 0;border-top:1px solid var(--border);margin-top:10px;}
+.venda-total span{font-size:15px;font-weight:700;}
+.venda-total strong{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--green);}
 
-  /* TOAST */
-  #toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 20px; font-size:13px; font-weight:500; z-index:9000; opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; }
-  #toast.show { opacity:1; }
+/* MOBILE CARDS */
+.cli-cards{display:flex;flex-direction:column;gap:10px;}
+.cli-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;}
+.cli-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.cli-name{font-weight:700;font-size:15px;}
+.cli-vehicle{font-size:12px;color:var(--muted);margin-top:2px;}
+.cli-row{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin-top:6px;}
+.lanc-cards{display:flex;flex-direction:column;gap:10px;}
+.lanc-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;}
+.lanc-icon{font-size:22px;flex-shrink:0;}
+.lanc-info{flex:1;min-width:0;}
+.lanc-desc{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lanc-date{font-size:12px;color:var(--muted);margin-top:2px;}
+.lanc-val{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;flex-shrink:0;}
+.prod-cards{display:flex;flex-direction:column;gap:10px;}
+.prod-card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;}
+.prod-info{flex:1;min-width:0;}
+.prod-name{font-weight:700;font-size:14px;}
+.prod-cat{font-size:12px;color:var(--muted);margin-top:2px;}
+.prod-right{text-align:right;flex-shrink:0;}
+.prod-qtd{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;}
+.prod-preco{font-size:12px;color:var(--muted);}
 
-  /* RESPONSIVE */
-  @media(max-width:768px) {
-    .sidebar { display:none; }
-    .main { margin-left:0; padding-bottom:var(--bottom-bar); }
-    .bottom-nav { display:flex; }
-    .topbar { padding:12px 16px; }
-    .topbar h2 { font-size:17px; }
-    .topbar-date { display:none; }
-    .content { padding:16px; padding-bottom:calc(var(--bottom-bar) + 16px); }
-    .cards-row { grid-template-columns:1fr 1fr; gap:10px; }
-    .card { padding:14px; }
-    .card-value { font-size:28px; }
-    .modal-overlay { align-items:flex-end; }
-    .modal { border-radius:20px 20px 0 0; max-height:88vh; }
-    .table-desktop { display:none; }
-    .cards-mobile { display:block; }
-    .fin-row { grid-template-columns:1fr; gap:10px; }
-    .amper-grid { grid-template-columns:repeat(auto-fill,minmax(85px,1fr)); }
-  }
-  @media(min-width:769px) {
-    .table-desktop { display:block; }
-    .cards-mobile { display:none; }
-    .modal-overlay { align-items:center; }
-    .modal { border-radius:16px; max-width:520px; }
-    .modal-handle { display:none; }
-  }
+/* TOAST */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 20px;font-size:13px;font-weight:500;z-index:9000;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .main{margin-left:0;padding-bottom:var(--bottom-bar);}
+  .bottom-nav{display:flex;}
+  .topbar{padding:12px 16px;}
+  .topbar h2{font-size:17px;}
+  .topbar-date{display:none;}
+  .content{padding:16px;padding-bottom:calc(var(--bottom-bar) + 16px);}
+  .cards-row{grid-template-columns:1fr 1fr;gap:10px;}
+  .card{padding:14px;}
+  .card-value{font-size:28px;}
+  .modal-overlay{align-items:flex-end;}
+  .modal{border-radius:20px 20px 0 0;max-height:88vh;}
+  .table-desktop{display:none;}
+  .cards-mobile{display:block;}
+  .fin-row{grid-template-columns:1fr;gap:10px;}
+}
+@media(min-width:769px){
+  .table-desktop{display:block;}
+  .cards-mobile{display:none;}
+  .modal-overlay{align-items:center;}
+  .modal{border-radius:16px;max-width:540px;}
+  .modal-handle{display:none;}
+}
 </style>
 </head>
 <body>
 
-<!-- LOADING -->
-<div id="loading-overlay">
-  <div class="spinner"></div>
-  <div class="loading-txt">Carregando...</div>
-</div>
-
-<!-- TOAST -->
+<div id="loading-overlay"><div class="spinner"></div><div class="loading-txt">Carregando...</div></div>
 <div id="toast"></div>
 
 <!-- LOGIN -->
 <div id="login-screen">
   <div class="login-box">
-    <div class="login-logo">
-      <h1>⚡ BatSystem</h1>
-      <span>Acesso Restrito</span>
-    </div>
+    <div class="login-logo"><h1>⚡ BatSystem</h1><span>AutoEnergy Baterias</span></div>
     <div class="login-error" id="login-error">Usuário ou senha incorretos.</div>
-    <div class="login-field">
-      <label>Usuário</label>
-      <input type="text" id="login-user" placeholder="Digite seu usuário" autocomplete="username">
-    </div>
-    <div class="login-field">
-      <label>Senha</label>
-      <input type="password" id="login-pass" placeholder="Digite sua senha" autocomplete="current-password">
-    </div>
+    <div class="login-field"><label>Usuário</label><input type="text" id="login-user" placeholder="Digite seu usuário" autocomplete="username"></div>
+    <div class="login-field"><label>Senha</label><input type="password" id="login-pass" placeholder="Digite sua senha" autocomplete="current-password"></div>
     <button class="login-btn" onclick="fazerLogin()">Entrar</button>
   </div>
 </div>
@@ -246,29 +247,27 @@
 <!-- APP -->
 <div class="layout" id="app-layout" style="display:none">
   <aside class="sidebar">
-    <div class="logo"><h1>⚡ BatSystem</h1><span>Gestão de Loja</span></div>
+    <div class="logo"><h1>⚡ BatSystem</h1><span>AutoEnergy</span></div>
     <nav class="sidebar-nav">
       <div class="nav-item active" onclick="goPage('dashboard')"><span class="nav-icon">🏠</span> Dashboard</div>
-      <div class="nav-item" onclick="goPage('baterias')"><span class="nav-icon">🔋</span> Baterias</div>
+      <div class="nav-item" onclick="goPage('baterias')"><span class="nav-icon">🔋</span> Estoque</div>
+      <div class="nav-item" onclick="goPage('venda')"><span class="nav-icon">🛒</span> Nova Venda</div>
       <div class="nav-item" onclick="goPage('produtos')"><span class="nav-icon">📦</span> Mercadorias</div>
       <div class="nav-item" onclick="goPage('financeiro')"><span class="nav-icon">💰</span> Financeiro</div>
       <div class="nav-item" onclick="goPage('clientes')"><span class="nav-icon">👥</span> Clientes</div>
     </nav>
-    <div class="sidebar-footer">v2.0 · AutoEnergy Baterias</div>
+    <div class="sidebar-footer">v3.0 · AutoEnergy Baterias</div>
   </aside>
 
   <main class="main">
-    <div class="topbar">
-      <h2 id="page-title">Dashboard</h2>
-      <span class="topbar-date" id="topbar-date"></span>
-    </div>
+    <div class="topbar"><h2 id="page-title">Dashboard</h2><span class="topbar-date" id="topbar-date"></span></div>
     <div class="content">
 
       <!-- DASHBOARD -->
       <div class="page active" id="page-dashboard">
         <div class="cards-row">
           <div class="card"><div class="card-label">Baterias</div><div class="card-value" id="dash-bat">—</div><div class="card-sub">No estoque</div></div>
-          <div class="card"><div class="card-label">Mercadorias</div><div class="card-value" id="dash-prod">—</div><div class="card-sub">Itens</div></div>
+          <div class="card"><div class="card-label">Vendas Hoje</div><div class="card-value" id="dash-vendas">—</div><div class="card-sub">Realizadas</div></div>
           <div class="card"><div class="card-label">Clientes</div><div class="card-value" id="dash-cli">—</div><div class="card-sub">Cadastrados</div></div>
           <div class="card"><div class="card-label">Saldo</div><div class="card-value" id="dash-saldo" style="font-size:22px">—</div><div class="card-sub">Total</div></div>
         </div>
@@ -281,36 +280,72 @@
         </div>
       </div>
 
-      <!-- BATERIAS -->
+      <!-- ESTOQUE BATERIAS -->
       <div class="page" id="page-baterias">
         <div class="tabs">
           <button class="tab active" onclick="batTab('carro')">🚗 Carro</button>
           <button class="tab" onclick="batTab('moto')">🏍️ Moto</button>
+          <button class="tab" onclick="batTab('usadas')">♻️ Usadas</button>
           <button class="tab" onclick="batTab('outras')">🔌 Outras</button>
-        <button class="tab" onclick="batTab('usadas')">♻️ Usadas</button>
         </div>
         <div id="bat-carro">
           <div class="section">
-            <div class="section-header"><span class="section-title"><span class="dot"></span> Baterias de Carro</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat-carro')">+ Adicionar</button></div>
-            <div class="section-body"><div class="amper-grid" id="grid-carro"></div></div>
+            <div class="section-header"><span class="section-title"><span class="dot"></span> Baterias de Carro</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat');setTipoBat('carro')">+ Adicionar</button></div>
+            <div class="section-body"><div class="bat-lista" id="lista-carro"><div class="empty"><div class="empty-icon">🔋</div>Nenhuma bateria cadastrada</div></div></div>
           </div>
         </div>
         <div id="bat-moto" style="display:none">
           <div class="section">
-            <div class="section-header"><span class="section-title"><span class="dot"></span> Baterias de Moto</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat-moto')">+ Adicionar</button></div>
-            <div class="section-body"><div class="amper-grid" id="grid-moto"></div></div>
+            <div class="section-header"><span class="section-title"><span class="dot"></span> Baterias de Moto</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat');setTipoBat('moto')">+ Adicionar</button></div>
+            <div class="section-body"><div class="bat-lista" id="lista-moto"><div class="empty"><div class="empty-icon">🔋</div>Nenhuma bateria cadastrada</div></div></div>
           </div>
         </div>
         <div id="bat-usadas" style="display:none">
-        <div class="section">
-          <div class="section-header"><span class="section-title"><span class="dot"></span> Baterias Usadas</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat-usada')">+ Adicionar</button></div>
-          <div class="section-body"><div class="amper-grid" id="grid-usadas"></div></div>
+          <div class="section">
+            <div class="section-header"><span class="section-title"><span class="dot"></span> Baterias Usadas</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat');setTipoBat('usada')">+ Adicionar</button></div>
+            <div class="section-body"><div class="bat-lista" id="lista-usadas"><div class="empty"><div class="empty-icon">♻️</div>Nenhuma bateria usada cadastrada</div></div></div>
+          </div>
+        </div>
+        <div id="bat-outras" style="display:none">
+          <div class="section">
+            <div class="section-header"><span class="section-title"><span class="dot"></span> Outras Baterias</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat');setTipoBat('outra')">+ Adicionar</button></div>
+            <div class="section-body"><div class="bat-lista" id="lista-outras"><div class="empty"><div class="empty-icon">🔌</div>Nenhuma bateria cadastrada</div></div></div>
+          </div>
         </div>
       </div>
-      <div id="bat-outras" style="display:none">
-          <div class="section">
-            <div class="section-header"><span class="section-title"><span class="dot"></span> Outras Baterias</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat-nova-cat')">+ Nova Categoria</button></div>
-            <div class="section-body" id="outras-body"><div class="empty"><div class="empty-icon">🔌</div>Nenhuma categoria ainda.</div></div>
+
+      <!-- NOVA VENDA -->
+      <div class="page" id="page-venda">
+        <div class="section">
+          <div class="section-header"><span class="section-title"><span class="dot"></span> Selecionar Produto</span></div>
+          <div class="section-body">
+            <div class="search-bar"><input type="text" id="venda-busca" placeholder="Buscar bateria por amperagem ou marca..." oninput="filtrarVenda(this.value)"></div>
+            <div class="bat-lista" id="venda-lista"></div>
+          </div>
+        </div>
+        <div class="section" id="venda-carrinho-section" style="display:none">
+          <div class="section-header"><span class="section-title"><span class="dot"></span> Carrinho</span><button class="btn btn-danger btn-sm" onclick="limparCarrinho()">🗑 Limpar</button></div>
+          <div class="section-body">
+            <div class="venda-resumo">
+              <div class="venda-resumo-title">Itens da venda</div>
+              <div class="venda-item-lista" id="carrinho-itens"></div>
+              <div class="venda-total"><span>Total</span><strong id="carrinho-total">R$ 0,00</strong></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Cliente (opcional)</label>
+                <select id="venda-cliente"><option value="">Sem cliente</option></select>
+              </div>
+              <div class="form-group"><label>Forma de Pagamento</label>
+                <select id="venda-pagamento">
+                  <option value="Dinheiro">Dinheiro</option>
+                  <option value="PIX">PIX</option>
+                  <option value="Cartão Débito">Cartão Débito</option>
+                  <option value="Cartão Crédito">Cartão Crédito</option>
+                  <option value="Outro">Outro</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-success" style="width:100%;padding:14px;font-size:15px" onclick="finalizarVenda()">✅ Finalizar Venda</button>
           </div>
         </div>
       </div>
@@ -365,74 +400,71 @@
 <!-- BOTTOM NAV -->
 <nav class="bottom-nav">
   <div class="bottom-nav-item active" onclick="goPage('dashboard')"><span class="bn-icon">🏠</span>Início</div>
-  <div class="bottom-nav-item" onclick="goPage('baterias')"><span class="bn-icon">🔋</span>Baterias</div>
+  <div class="bottom-nav-item" onclick="goPage('baterias')"><span class="bn-icon">🔋</span>Estoque</div>
+  <div class="bottom-nav-item" onclick="goPage('venda')"><span class="bn-icon">🛒</span>Venda</div>
   <div class="bottom-nav-item" onclick="goPage('produtos')"><span class="bn-icon">📦</span>Produtos</div>
   <div class="bottom-nav-item" onclick="goPage('financeiro')"><span class="bn-icon">💰</span>Financeiro</div>
   <div class="bottom-nav-item" onclick="goPage('clientes')"><span class="bn-icon">👥</span>Clientes</div>
 </nav>
 
-<!-- MODAIS -->
-<div class="modal-overlay" id="modal-bat-carro">
+<!-- MODAL: BATERIA -->
+<div class="modal-overlay" id="modal-bat">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-header"><h3>🚗 Bateria de Carro</h3><button class="close-btn" onclick="closeModal('modal-bat-carro')">✕</button></div>
+    <div class="modal-header"><h3 id="modal-bat-title">🔋 Adicionar Bateria</h3><button class="close-btn" onclick="closeModal('modal-bat')">✕</button></div>
+    <input type="hidden" id="bat-tipo-hidden">
     <div class="form-row">
-      <div class="form-group"><label>Amperagem</label>
-        <select id="bc-amp"><option value="45A">45 Amperes</option><option value="50A">50 Amperes</option><option value="60A">60 Amperes</option><option value="70A">70 Amperes</option><option value="EFB">EFB</option><option value="outro">Outro</option></select>
-      </div>
-      <div class="form-group" id="bc-amp-custom-group" style="display:none"><label>Especifique</label><input type="text" id="bc-amp-custom" placeholder="Ex: 80A"></div>
+      <div class="form-group"><label>Amperagem</label><input type="text" id="bat-amp" placeholder="Ex: 60A, 45A, EFB..."></div>
+      <div class="form-group"><label>Marca</label><input type="text" id="bat-marca" placeholder="Ex: Heliar, Moura..."></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Quantidade</label><input type="number" id="bc-qtd" placeholder="0" min="0" inputmode="numeric"></div>
-      <div class="form-group"><label>Preço (R$)</label><input type="number" id="bc-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
+      <div class="form-group"><label>Quantidade</label><input type="number" id="bat-qtd" placeholder="0" min="0" inputmode="numeric"></div>
+      <div class="form-group"><label>Preço (R$)</label><input type="number" id="bat-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Marca</label><input type="text" id="bc-marca" placeholder="Ex: Heliar, Moura..."></div>
-      <div class="form-group"><label>Descrição</label><input type="text" id="bc-obs" placeholder="Ex: Selada, Premium..."></div>
+      <div class="form-group"><label>Descrição</label><input type="text" id="bat-desc" placeholder="Ex: Selada, Premium..."></div>
+      <div class="form-group" id="bat-categ-group" style="display:none"><label>Categoria</label><input type="text" id="bat-categ" placeholder="Ex: Caminhão..."></div>
     </div>
-    <button class="btn btn-primary" style="width:100%" onclick="salvarBatCarro()">Salvar</button>
+    <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="salvarBateria()">Salvar Bateria</button>
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-bat-moto">
+<!-- MODAL: EDITAR BATERIA -->
+<div class="modal-overlay" id="modal-bat-edit">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-header"><h3>🏍️ Bateria de Moto</h3><button class="close-btn" onclick="closeModal('modal-bat-moto')">✕</button></div>
+    <div class="modal-header"><h3>✏️ Editar Bateria</h3><button class="close-btn" onclick="closeModal('modal-bat-edit')">✕</button></div>
+    <input type="hidden" id="bat-edit-id">
     <div class="form-row">
-      <div class="form-group"><label>Amperagem</label>
-        <select id="bm-amp"><option value="6A">6 Amperes</option><option value="7A">7 Amperes</option><option value="8A">8 Amperes</option><option value="10A">10 Amperes</option><option value="12A">12 Amperes</option><option value="outro">Outro</option></select>
-      </div>
-      <div class="form-group" id="bm-amp-custom-group" style="display:none"><label>Especifique</label><input type="text" id="bm-amp-custom" placeholder="Ex: 14A"></div>
+      <div class="form-group"><label>Amperagem</label><input type="text" id="bat-edit-amp"></div>
+      <div class="form-group"><label>Marca</label><input type="text" id="bat-edit-marca"></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Quantidade</label><input type="number" id="bm-qtd" placeholder="0" min="0" inputmode="numeric"></div>
-      <div class="form-group"><label>Preço (R$)</label><input type="number" id="bm-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
+      <div class="form-group"><label>Quantidade</label><input type="number" id="bat-edit-qtd" min="0" inputmode="numeric"></div>
+      <div class="form-group"><label>Preço (R$)</label><input type="number" id="bat-edit-preco" step="0.01" inputmode="decimal"></div>
     </div>
-    <div class="form-row">
-      <div class="form-group"><label>Marca</label><input type="text" id="bm-marca" placeholder="Ex: Yuasa, Moura..."></div>
-      <div class="form-group"><label>Descrição</label><input type="text" id="bm-obs" placeholder="Ex: Selada, Standard..."></div>
-    </div>
-    <button class="btn btn-primary" style="width:100%" onclick="salvarBatMoto()">Salvar</button>
+    <div class="form-group" style="margin-bottom:16px"><label>Descrição</label><input type="text" id="bat-edit-desc"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="salvarEdicaoBateria()">Salvar Alterações</button>
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-bat-nova-cat">
+<!-- MODAL: ADD AO CARRINHO -->
+<div class="modal-overlay" id="modal-add-carrinho">
   <div class="modal">
     <div class="modal-handle"></div>
-    <div class="modal-header"><h3>🔌 Nova Categoria</h3><button class="close-btn" onclick="closeModal('modal-bat-nova-cat')">✕</button></div>
-    <div class="form-group" style="margin-bottom:12px"><label>Categoria</label><input type="text" id="nc-cat" placeholder="Ex: Caminhão, Náutica..."></div>
-    <div class="form-row">
-      <div class="form-group"><label>Amperagem</label><input type="text" id="nc-amp" placeholder="Ex: 150A"></div>
-      <div class="form-group"><label>Quantidade</label><input type="number" id="nc-qtd" placeholder="0" inputmode="numeric"></div>
+    <div class="modal-header"><h3>🛒 Adicionar ao Carrinho</h3><button class="close-btn" onclick="closeModal('modal-add-carrinho')">✕</button></div>
+    <input type="hidden" id="carrinho-bat-id">
+    <div id="carrinho-bat-info" style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px;"></div>
+    <div class="form-group" style="margin-bottom:16px">
+      <label>Quantidade</label>
+      <input type="number" id="carrinho-qtd" value="1" min="1" inputmode="numeric">
+      <span id="carrinho-estoque-info" style="font-size:12px;color:var(--muted);margin-top:4px;display:block;"></span>
     </div>
-    <div class="form-row">
-      <div class="form-group"><label>Preço (R$)</label><input type="number" id="nc-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
-      <div class="form-group"><label>Observação</label><input type="text" id="nc-obs" placeholder="Opcional"></div>
-    </div>
-    <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="salvarNovaCategoria()">Salvar</button>
+    <button class="btn btn-primary" style="width:100%" onclick="adicionarCarrinho()">Adicionar</button>
   </div>
 </div>
 
+<!-- MODAL: PRODUTO -->
 <div class="modal-overlay" id="modal-produto">
   <div class="modal">
     <div class="modal-handle"></div>
@@ -453,6 +485,7 @@
   </div>
 </div>
 
+<!-- MODAL: FINANCEIRO -->
 <div class="modal-overlay" id="modal-fin">
   <div class="modal">
     <div class="modal-handle"></div>
@@ -467,6 +500,7 @@
   </div>
 </div>
 
+<!-- MODAL: CLIENTE -->
 <div class="modal-overlay" id="modal-cliente">
   <div class="modal">
     <div class="modal-handle"></div>
@@ -485,83 +519,49 @@
   </div>
 </div>
 
-<!-- Modal Bateria Usada -->
-<div class="modal-overlay" id="modal-bat-usada">
-  <div class="modal">
-    <div class="modal-handle"></div>
-    <div class="modal-header"><h3>♻️ Bateria Usada</h3><button class="close-btn" onclick="closeModal('modal-bat-usada')">✕</button></div>
-    <div class="form-row">
-      <div class="form-group"><label>Amperagem</label>
-        <select id="bu-amp">
-          <option value="45A">45A - Carro</option><option value="50A">50A - Carro</option>
-          <option value="60A">60A - Carro</option><option value="70A">70A - Carro</option>
-          <option value="EFB">EFB - Carro</option><option value="6A">6A - Moto</option>
-          <option value="7A">7A - Moto</option><option value="8A">8A - Moto</option>
-          <option value="10A">10A - Moto</option><option value="12A">12A - Moto</option>
-          <option value="outro">Outro</option>
-        </select>
-      </div>
-      <div class="form-group" id="bu-amp-custom-group" style="display:none"><label>Especifique</label><input type="text" id="bu-amp-custom" placeholder="Ex: 80A"></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Marca</label><input type="text" id="bu-marca" placeholder="Ex: Heliar, Moura..."></div>
-      <div class="form-group"><label>Quantidade</label><input type="number" id="bu-qtd" placeholder="0" min="0" inputmode="numeric"></div>
-    </div>
-    <div class="form-row">
-      <div class="form-group"><label>Preço (R$)</label><input type="number" id="bu-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
-      <div class="form-group"><label>Descrição</label><input type="text" id="bu-obs" placeholder="Ex: Boa, conservada..."></div>
-    </div>
-    <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="salvarBatUsada()">Salvar</button>
-  </div>
-</div>
-
 <script>
-// ===== SUPABASE =====
-const SUPA_URL = 'https://thonjbjolibucccdcujj.supabase.co';
-const SUPA_KEY = 'sb_publishable_9D_cwYNBcLQOzVGm4vuHRw_ud8BUKB3';
-const sb = supabase.createClient(SUPA_URL, SUPA_KEY);
+const SUPA_URL='https://thonjbjolibucccdcujj.supabase.co';
+const SUPA_KEY='sb_publishable_9D_cwYNBcLQOzVGm4vuHRw_ud8BUKB3';
+const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
 
-// ===== LOGIN =====
-const USUARIO = 'AutoEnergy290';
-const SENHA = 'Bater.ia';
+const USUARIO='AutoEnergy290', SENHA='Bater.ia';
 
-function fazerLogin() {
-  const u = document.getElementById('login-user').value.trim();
-  const s = document.getElementById('login-pass').value;
-  if (u === USUARIO && s === SENHA) {
-    document.getElementById('login-screen').style.display = 'none';
-    document.getElementById('app-layout').style.display = 'flex';
+// LOGIN
+function fazerLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const s=document.getElementById('login-pass').value;
+  if(u===USUARIO&&s===SENHA){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('app-layout').style.display='flex';
     sessionStorage.setItem('logado','1');
     iniciarApp();
   } else {
-    document.getElementById('login-error').style.display = 'block';
-    document.getElementById('login-pass').value = '';
+    document.getElementById('login-error').style.display='block';
+    document.getElementById('login-pass').value='';
   }
 }
-document.getElementById('login-pass').addEventListener('keydown', e => { if(e.key==='Enter') fazerLogin(); });
-document.getElementById('login-user').addEventListener('keydown', e => { if(e.key==='Enter') document.getElementById('login-pass').focus(); });
-if (sessionStorage.getItem('logado')==='1') {
+document.getElementById('login-pass').addEventListener('keydown',e=>{if(e.key==='Enter')fazerLogin();});
+document.getElementById('login-user').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('login-pass').focus();});
+if(sessionStorage.getItem('logado')==='1'){
   document.getElementById('login-screen').style.display='none';
   document.getElementById('app-layout').style.display='flex';
   iniciarApp();
 }
 
-// ===== UTILS =====
-function loading(show) { document.getElementById('loading-overlay').classList.toggle('show', show); }
-function toast(msg, ok=true) {
+// UTILS
+function loading(show){document.getElementById('loading-overlay').classList.toggle('show',show);}
+function toast(msg,ok=true){
   const t=document.getElementById('toast');
-  t.textContent=msg;
-  t.style.color=ok?'var(--green)':'var(--red)';
-  t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2500);
+  t.textContent=msg; t.style.color=ok?'var(--green)':'var(--red)';
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500);
 }
-function hoje() {
+function hoje(){
   const d=new Date();
   document.getElementById('topbar-date').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
 }
 hoje(); setInterval(hoje,60000);
 
-function garantiaStatus(dataStr) {
+function garantiaStatus(dataStr){
   const hj=new Date(); hj.setHours(0,0,0,0);
   const g=new Date(dataStr+'T12:00:00');
   const diff=Math.ceil((g-hj)/86400000);
@@ -570,211 +570,342 @@ function garantiaStatus(dataStr) {
   return{cls:'venc-ok',texto:g.toLocaleDateString('pt-BR')};
 }
 
-const pageNames={dashboard:'Dashboard',baterias:'Baterias',produtos:'Mercadorias',financeiro:'Financeiro',clientes:'Clientes'};
-const pageOrder=['dashboard','baterias','produtos','financeiro','clientes'];
+const pageNames={dashboard:'Dashboard',baterias:'Estoque de Baterias',venda:'Nova Venda',produtos:'Mercadorias',financeiro:'Financeiro',clientes:'Clientes'};
+const pageOrder=['dashboard','baterias','venda','produtos','financeiro','clientes'];
 
-function goPage(id) {
+function goPage(id){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
   document.getElementById('page-title').textContent=pageNames[id];
   document.querySelectorAll('.nav-item').forEach((n,i)=>n.classList.toggle('active',pageOrder[i]===id));
-  document.querySelectorAll('.bottom-nav-item').forEach((n,i)=>n.classList.toggle('active',pageOrder[i]===id));
+  document.querySelectorAll('.bottom-nav-item').forEach((n,i)=>n.classList.toggle('active',['dashboard','baterias','venda','produtos','financeiro','clientes'][i]===id));
   if(id==='dashboard') carregarDashboard();
   if(id==='baterias') carregarBaterias();
+  if(id==='venda') carregarVenda();
   if(id==='produtos') carregarProdutos();
   if(id==='financeiro') carregarFinanceiro();
   if(id==='clientes') carregarClientes();
 }
 
-function openModal(id) {
+function openModal(id){
   document.getElementById(id).classList.add('open');
   const t=new Date().toISOString().slice(0,10);
   const fd=document.getElementById('fin-data'); if(fd&&!fd.value) fd.value=t;
   const cc=document.getElementById('cli-compra'); if(cc&&!cc.value) cc.value=t;
 }
-function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function closeModal(id){document.getElementById(id).classList.remove('open');}
 document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
-
 
 // ===== BATERIAS =====
 let bateriasData=[];
 
-async function carregarBaterias() {
+function setTipoBat(tipo){
+  document.getElementById('bat-tipo-hidden').value=tipo;
+  const titles={carro:'🚗 Bateria de Carro',moto:'🏍️ Bateria de Moto',usada:'♻️ Bateria Usada',outra:'🔌 Outra Bateria'};
+  document.getElementById('modal-bat-title').textContent=titles[tipo]||'🔋 Bateria';
+  document.getElementById('bat-categ-group').style.display=tipo==='outra'?'flex':'none';
+}
+
+async function carregarBaterias(){
   loading(true);
-  const {data}=await sb.from('baterias').select('*').order('id');
+  const {data}=await sb.from('baterias').select('*').order('tipo').order('amp').order('marca');
   loading(false);
   bateriasData=data||[];
-  renderBateriasCarro();
-  renderBateriasMoto();
-  renderBateriasUsadas();
-  renderOutras();
+  renderBaterias();
 }
 
-function batTab(t) {
-  ['carro','moto','outras','usadas'].forEach(x=>document.getElementById('bat-'+x).style.display=x===t?'block':'none');
-  document.querySelectorAll('.tab').forEach((tab,i)=>tab.classList.toggle('active',['carro','moto','outras','usadas'][i]===t));
+function batTab(t){
+  ['carro','moto','usadas','outras'].forEach(x=>document.getElementById('bat-'+x).style.display=x===t?'block':'none');
+  document.querySelectorAll('.tab').forEach((tab,i)=>tab.classList.toggle('active',['carro','moto','usadas','outras'][i]===t));
 }
 
+function renderBaterias(){
+  const grupos={carro:'lista-carro',moto:'lista-moto',usada:'lista-usadas'};
+  const outras=[];
 
-function renderBateriasUsadas() {
-  const usadas=bateriasData.filter(b=>b.tipo==='usada');
-  const grid=document.getElementById('grid-usadas');
-  if(!usadas.length){
-    grid.innerHTML='<div class="empty"><div class="empty-icon">♻️</div>Nenhuma bateria usada cadastrada.</div>';
-    return;
+  // Limpar
+  Object.values(grupos).forEach(id=>{
+    document.getElementById(id).innerHTML='';
+  });
+  document.getElementById('lista-outras').innerHTML='';
+
+  bateriasData.forEach(b=>{
+    const listId=grupos[b.tipo];
+    const el=criarBatItem(b);
+    if(listId){
+      document.getElementById(listId).appendChild(el);
+    } else {
+      outras.push({b,el});
+    }
+  });
+
+  // Outras agrupadas por categoria
+  if(outras.length){
+    const g={};
+    outras.forEach(({b,el})=>{
+      const cat=b.tipo||'Outros';
+      if(!g[cat]) g[cat]=[];
+      g[cat].push({b,el});
+    });
+    const container=document.getElementById('lista-outras');
+    Object.entries(g).forEach(([cat,items])=>{
+      const h=document.createElement('div');
+      h.style.cssText='font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:10px 0 6px;';
+      h.textContent=cat;
+      container.appendChild(h);
+      items.forEach(({el})=>container.appendChild(el));
+    });
   }
-  grid.innerHTML=usadas.map(b=>`
-    <div class="amper-card" onclick="editarBat('usada','${b.amp}')">
-      <div class="amper-val">${b.amp}</div>
-      <div class="amper-label" style="color:var(--accent)">Usada</div>
-      <div class="amper-stock" style="color:${b.qtd>0?'var(--green)':'var(--red)'}">${b.qtd} un</div>
-      ${b.preco>0?`<div style="font-size:10px;color:var(--muted);margin-top:3px">R$${Number(b.preco).toFixed(2)}</div>`:''}
-      ${b.obs?`<div style="font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.obs}</div>`:''}
-    </div>`).join('');
+
+  // Mostrar empty se vazio
+  Object.entries(grupos).forEach(([tipo,id])=>{
+    const el=document.getElementById(id);
+    if(!el.children.length) el.innerHTML='<div class="empty"><div class="empty-icon">🔋</div>Nenhuma bateria cadastrada</div>';
+  });
+  if(!document.getElementById('lista-outras').children.length)
+    document.getElementById('lista-outras').innerHTML='<div class="empty"><div class="empty-icon">🔌</div>Nenhuma bateria cadastrada</div>';
 }
 
-async function salvarBatUsada() {
-  let amp=document.getElementById('bu-amp').value;
-  if(amp==='outro') amp=document.getElementById('bu-amp-custom').value.trim();
-  const marca=document.getElementById('bu-marca').value;
-  const qtd=parseInt(document.getElementById('bu-qtd').value)||0;
-  const preco=parseFloat(document.getElementById('bu-preco').value)||0;
-  const obs=document.getElementById('bu-obs').value;
-  if(!amp) return alert('Informe a amperagem.');
-  const obsCompleto=[marca,obs].filter(Boolean).join(' · ');
+function criarBatItem(b){
+  const div=document.createElement('div');
+  div.className='bat-item';
+  const tipoLabel={carro:'Carro',moto:'Moto',usada:'Usada'}[b.tipo]||b.tipo;
+  div.innerHTML=`
+    <div class="bat-item-amp">${b.amp}</div>
+    <div class="bat-item-info">
+      <div class="bat-item-marca">${b.marca||'—'}</div>
+      <div class="bat-item-desc">${b.descricao||''}</div>
+      <div class="bat-item-tipo"><span class="badge badge-blue">${tipoLabel}</span></div>
+    </div>
+    <div class="bat-item-right">
+      <div class="bat-item-qtd" style="color:${b.qtd>0?'var(--green)':'var(--red)'}">${b.qtd}</div>
+      <div class="bat-item-preco">${b.preco>0?'R$'+Number(b.preco).toFixed(2):'—'}</div>
+    </div>
+    <div class="bat-item-actions">
+      <button class="btn btn-ghost btn-sm" onclick="abrirEdicao(${b.id})">✏️</button>
+      <button class="btn btn-danger btn-sm" onclick="deletarBateria(${b.id})">🗑</button>
+    </div>`;
+  return div;
+}
+
+async function salvarBateria(){
+  const tipo=document.getElementById('bat-tipo-hidden').value||'carro';
+  const amp=document.getElementById('bat-amp').value.trim();
+  const marca=document.getElementById('bat-marca').value.trim();
+  const qtd=parseInt(document.getElementById('bat-qtd').value)||0;
+  const preco=parseFloat(document.getElementById('bat-preco').value)||0;
+  const descricao=document.getElementById('bat-desc').value.trim();
+  const categ=document.getElementById('bat-categ').value.trim();
+  if(!amp||!marca) return alert('Informe a amperagem e a marca.');
   loading(true);
-  const ex=bateriasData.find(b=>b.tipo==='usada'&&b.amp===amp);
-  if(ex) await sb.from('baterias').update({qtd:ex.qtd+qtd,preco:preco||ex.preco,obs:obsCompleto||ex.obs}).eq('id',ex.id);
-  else await sb.from('baterias').insert({tipo:'usada',amp,qtd,preco,obs:obsCompleto});
+  const tipoFinal=tipo==='outra'?(categ||'Outros'):tipo;
+  await sb.from('baterias').insert({tipo:tipoFinal,amp,marca,qtd,preco,descricao});
   await carregarBaterias();
-  closeModal('modal-bat-usada');
-  ['bu-qtd','bu-preco','bu-obs','bu-amp-custom','bu-marca'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  document.getElementById('bu-amp-custom-group').style.display='none';
-  toast('✅ Bateria usada salva!');
+  closeModal('modal-bat');
+  ['bat-amp','bat-marca','bat-qtd','bat-preco','bat-desc','bat-categ'].forEach(id=>document.getElementById(id).value='');
+  toast('✅ Bateria salva!');
 }
 
-function renderBateriasCarro() {
-  const amps=['45A','50A','60A','70A','EFB'];
-  const extras=bateriasData.filter(b=>b.tipo==='carro'&&!amps.includes(b.amp));
-  const todos=amps.map(a=>{ const f=bateriasData.find(b=>b.tipo==='carro'&&b.amp===a); return f||{amp:a,qtd:0,preco:0,obs:'',tipo:'carro'}; }).concat(extras);
-  document.getElementById('grid-carro').innerHTML=todos.map(b=>`
-    <div class="amper-card" onclick="editarBat('carro','${b.amp}')">
-      <div class="amper-val">${b.amp}</div><div class="amper-label">Carro</div>
-      <div class="amper-stock" style="color:${b.qtd>0?'var(--green)':'var(--red)'}">${b.qtd} un</div>
-      ${b.preco>0?`<div style="font-size:10px;color:var(--muted);margin-top:3px">R$${Number(b.preco).toFixed(2)}</div>`:''}
-      ${b.obs?`<div style="font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.obs}</div>`:''}
-    </div>`).join('');
+function abrirEdicao(id){
+  const b=bateriasData.find(x=>x.id===id);
+  if(!b) return;
+  document.getElementById('bat-edit-id').value=b.id;
+  document.getElementById('bat-edit-amp').value=b.amp;
+  document.getElementById('bat-edit-marca').value=b.marca||'';
+  document.getElementById('bat-edit-qtd').value=b.qtd;
+  document.getElementById('bat-edit-preco').value=b.preco;
+  document.getElementById('bat-edit-desc').value=b.descricao||'';
+  openModal('modal-bat-edit');
 }
 
-function renderBateriasMoto() {
-  const amps=['6A','7A','8A','10A','12A'];
-  const extras=bateriasData.filter(b=>b.tipo==='moto'&&!amps.includes(b.amp));
-  const todos=amps.map(a=>{ const f=bateriasData.find(b=>b.tipo==='moto'&&b.amp===a); return f||{amp:a,qtd:0,preco:0,obs:'',tipo:'moto'}; }).concat(extras);
-  document.getElementById('grid-moto').innerHTML=todos.map(b=>`
-    <div class="amper-card" onclick="editarBat('moto','${b.amp}')">
-      <div class="amper-val">${b.amp}</div><div class="amper-label">Moto</div>
-      <div class="amper-stock" style="color:${b.qtd>0?'var(--green)':'var(--red)'}">${b.qtd} un</div>
-      ${b.preco>0?`<div style="font-size:10px;color:var(--muted);margin-top:3px">R$${Number(b.preco).toFixed(2)}</div>`:''}
-      ${b.obs?`<div style="font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.obs}</div>`:''}
-    </div>`).join('');
-}
-
-function renderOutras() {
-  const outras=bateriasData.filter(b=>b.tipo!=='carro'&&b.tipo!=='moto');
-  const body=document.getElementById('outras-body');
-  if(!outras.length){body.innerHTML='<div class="empty"><div class="empty-icon">🔌</div>Nenhuma categoria ainda.</div>';return;}
-  const g={};
-  outras.forEach(b=>{if(!g[b.tipo])g[b.tipo]=[];g[b.tipo].push(b);});
-  body.innerHTML=Object.entries(g).map(([cat,items])=>`
-    <div style="margin-bottom:18px">
-      <h4 style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">${cat}</h4>
-      <div class="amper-grid">${items.map(b=>`
-        <div class="amper-card" onclick="editarBat('${cat}','${b.amp}')">
-          <div class="amper-val">${b.amp}</div><div class="amper-label">${cat}</div>
-          <div class="amper-stock" style="color:${b.qtd>0?'var(--green)':'var(--red)'}">${b.qtd} un</div>
-          ${b.preco>0?`<div style="font-size:10px;color:var(--muted);margin-top:3px">R$${Number(b.preco).toFixed(2)}</div>`:''}
-        </div>`).join('')}
-      </div>
-    </div>`).join('');
-}
-
-async function editarBat(tipo, amp) {
-  const atual=bateriasData.find(b=>b.tipo===tipo&&b.amp===amp);
-  const nq=prompt(`Quantidade de ${amp} (${tipo}):`, atual?atual.qtd:0);
-  if(nq===null) return;
-  const np=prompt(`Preço unitário (R$):`, atual?atual.preco:0);
-  if(np===null) return;
+async function salvarEdicaoBateria(){
+  const id=document.getElementById('bat-edit-id').value;
+  const amp=document.getElementById('bat-edit-amp').value.trim();
+  const marca=document.getElementById('bat-edit-marca').value.trim();
+  const qtd=parseInt(document.getElementById('bat-edit-qtd').value)||0;
+  const preco=parseFloat(document.getElementById('bat-edit-preco').value)||0;
+  const descricao=document.getElementById('bat-edit-desc').value.trim();
   loading(true);
-  if(atual) {
-    await sb.from('baterias').update({qtd:parseInt(nq)||0,preco:parseFloat(np)||0}).eq('id',atual.id);
-  } else {
-    await sb.from('baterias').insert({tipo,amp,qtd:parseInt(nq)||0,preco:parseFloat(np)||0,obs:''});
-  }
+  await sb.from('baterias').update({amp,marca,qtd,preco,descricao}).eq('id',id);
   await carregarBaterias();
+  closeModal('modal-bat-edit');
   toast('✅ Bateria atualizada!');
 }
 
-document.getElementById('bc-amp').addEventListener('change',function(){document.getElementById('bc-amp-custom-group').style.display=this.value==='outro'?'flex':'none';});
-
-document.getElementById('bm-amp').addEventListener('change',function(){document.getElementById('bm-amp-custom-group').style.display=this.value==='outro'?'flex':'none';});
-
-async function salvarBatCarro() {
-  let amp=document.getElementById('bc-amp').value;
-  if(amp==='outro') amp=document.getElementById('bc-amp-custom').value.trim();
-  const qtd=parseInt(document.getElementById('bc-qtd').value)||0;
-  const preco=parseFloat(document.getElementById('bc-preco').value)||0;
-  const obs=document.getElementById('bc-obs').value;
-  const marca=document.getElementById('bc-marca').value;
-  if(!amp) return alert('Informe a amperagem.');
+async function deletarBateria(id){
+  if(!confirm('Remover esta bateria?')) return;
   loading(true);
-  const obsCompleto=[marca,obs].filter(Boolean).join(' · ');
-  const ex=bateriasData.find(b=>b.tipo==='carro'&&b.amp===amp);
-  if(ex) await sb.from('baterias').update({qtd:ex.qtd+qtd,preco:preco||ex.preco,obs:obsCompleto||ex.obs}).eq('id',ex.id);
-  else await sb.from('baterias').insert({tipo:'carro',amp,qtd,preco,obs:obsCompleto});
+  await sb.from('baterias').delete().eq('id',id);
   await carregarBaterias();
-  closeModal('modal-bat-carro');
-  ['bc-qtd','bc-preco','bc-obs','bc-amp-custom','bc-marca'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
-  document.getElementById('bc-amp-custom-group').style.display='none';
-  toast('✅ Bateria salva!');
+  toast('🗑 Bateria removida!');
 }
 
-async function salvarBatMoto() {
-  let amp=document.getElementById('bm-amp').value;
-  if(amp==='outro') amp=document.getElementById('bm-amp-custom').value.trim();
-  const qtd=parseInt(document.getElementById('bm-qtd').value)||0;
-  const preco=parseFloat(document.getElementById('bm-preco').value)||0;
-  const obs=document.getElementById('bm-obs').value;
-  const marca=document.getElementById('bm-marca').value;
-  const obsCompleto=[marca,obs].filter(Boolean).join(' · ');
-  if(!amp) return alert('Informe a amperagem.');
-  loading(true);
-  const ex=bateriasData.find(b=>b.tipo==='moto'&&b.amp===amp);
-  if(ex) await sb.from('baterias').update({qtd:ex.qtd+qtd,preco:preco||ex.preco,obs:obsCompleto||ex.obs}).eq('id',ex.id);
-  else await sb.from('baterias').insert({tipo:'moto',amp,qtd,preco,obs:obsCompleto});
-  await carregarBaterias();
-  closeModal('modal-bat-moto');
-  toast('✅ Bateria salva!');
+// ===== VENDA =====
+let carrinho=[];
+
+async function carregarVenda(){
+  if(!bateriasData.length) await carregarBaterias();
+  await carregarClientesSelect();
+  renderVendaLista();
+  renderCarrinho();
 }
 
-async function salvarNovaCategoria() {
-  const cat=document.getElementById('nc-cat').value.trim();
-  const amp=document.getElementById('nc-amp').value.trim();
-  const qtd=parseInt(document.getElementById('nc-qtd').value)||0;
-  const preco=parseFloat(document.getElementById('nc-preco').value)||0;
-  const obs=document.getElementById('nc-obs').value;
-  if(!cat||!amp) return alert('Preencha categoria e amperagem.');
+async function carregarClientesSelect(){
+  const {data}=await sb.from('clientes').select('id,nome').order('nome');
+  const sel=document.getElementById('venda-cliente');
+  sel.innerHTML='<option value="">Sem cliente</option>';
+  (data||[]).forEach(c=>{
+    const o=document.createElement('option');
+    o.value=c.id; o.textContent=c.nome;
+    sel.appendChild(o);
+  });
+}
+
+function filtrarVenda(v){
+  renderVendaLista(v);
+}
+
+function renderVendaLista(filtro=''){
+  const lista=bateriasData.filter(b=>{
+    if(b.qtd<=0) return false;
+    if(!filtro) return true;
+    const f=filtro.toLowerCase();
+    return b.amp.toLowerCase().includes(f)||(b.marca||'').toLowerCase().includes(f)||(b.descricao||'').toLowerCase().includes(f);
+  });
+  const container=document.getElementById('venda-lista');
+  if(!lista.length){
+    container.innerHTML='<div class="empty"><div class="empty-icon">🔋</div>Nenhuma bateria em estoque</div>';
+    return;
+  }
+  container.innerHTML='';
+  lista.forEach(b=>{
+    const div=document.createElement('div');
+    div.className='bat-item';
+    div.style.cursor='pointer';
+    const tipoLabel={carro:'Carro',moto:'Moto',usada:'Usada'}[b.tipo]||b.tipo;
+    div.innerHTML=`
+      <div class="bat-item-amp">${b.amp}</div>
+      <div class="bat-item-info">
+        <div class="bat-item-marca">${b.marca||'—'}</div>
+        <div class="bat-item-desc">${b.descricao||''}</div>
+        <div class="bat-item-tipo"><span class="badge badge-blue">${tipoLabel}</span></div>
+      </div>
+      <div class="bat-item-right">
+        <div class="bat-item-qtd" style="color:var(--green)">${b.qtd} em estoque</div>
+        <div class="bat-item-preco">${b.preco>0?'R$'+Number(b.preco).toFixed(2):'—'}</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="abrirAddCarrinho(${b.id})">+ Add</button>`;
+    container.appendChild(div);
+  });
+}
+
+function abrirAddCarrinho(id){
+  const b=bateriasData.find(x=>x.id===id);
+  if(!b) return;
+  document.getElementById('carrinho-bat-id').value=b.id;
+  document.getElementById('carrinho-qtd').value=1;
+  document.getElementById('carrinho-bat-info').innerHTML=`
+    <strong style="font-size:16px">${b.amp} — ${b.marca||''}</strong><br>
+    <span style="font-size:13px;color:var(--muted)">${b.descricao||''}</span><br>
+    <span style="font-size:14px;color:var(--accent);font-weight:600">${b.preco>0?'R$'+Number(b.preco).toFixed(2):'Sem preço'}</span>`;
+  document.getElementById('carrinho-estoque-info').textContent=`Disponível: ${b.qtd} unidades`;
+  openModal('modal-add-carrinho');
+}
+
+function adicionarCarrinho(){
+  const id=parseInt(document.getElementById('carrinho-bat-id').value);
+  const qtd=parseInt(document.getElementById('carrinho-qtd').value)||1;
+  const b=bateriasData.find(x=>x.id===id);
+  if(!b) return;
+  if(qtd>b.qtd){alert(`Estoque insuficiente! Disponível: ${b.qtd}`);return;}
+  const ex=carrinho.find(x=>x.id===id);
+  if(ex){
+    if(ex.qtd+qtd>b.qtd){alert(`Estoque insuficiente!`);return;}
+    ex.qtd+=qtd;
+  } else {
+    carrinho.push({id,amp:b.amp,marca:b.marca,descricao:b.descricao,preco:Number(b.preco),qtd});
+  }
+  closeModal('modal-add-carrinho');
+  renderCarrinho();
+  toast('✅ Adicionado ao carrinho!');
+}
+
+function renderCarrinho(){
+  const section=document.getElementById('venda-carrinho-section');
+  if(!carrinho.length){section.style.display='none';return;}
+  section.style.display='block';
+  const container=document.getElementById('carrinho-itens');
+  let total=0;
+  container.innerHTML='';
+  carrinho.forEach((item,i)=>{
+    const subtotal=item.preco*item.qtd;
+    total+=subtotal;
+    const div=document.createElement('div');
+    div.className='venda-item';
+    div.innerHTML=`
+      <div>
+        <div class="venda-item-nome">${item.amp} — ${item.marca||''}</div>
+        <div class="venda-item-sub">${item.qtd}x R$${item.preco.toFixed(2)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="venda-item-val">R$${subtotal.toFixed(2)}</div>
+        <button class="btn btn-danger btn-sm" onclick="removerCarrinho(${i})">✕</button>
+      </div>`;
+    container.appendChild(div);
+  });
+  document.getElementById('carrinho-total').textContent='R$ '+total.toFixed(2);
+}
+
+function removerCarrinho(i){
+  carrinho.splice(i,1);
+  renderCarrinho();
+}
+
+function limparCarrinho(){
+  carrinho=[];
+  renderCarrinho();
+}
+
+async function finalizarVenda(){
+  if(!carrinho.length){alert('Carrinho vazio!');return;}
+  const temPreco=carrinho.some(x=>x.preco>0);
+  const total=carrinho.reduce((s,x)=>s+x.preco*x.qtd,0);
+  const pagamento=document.getElementById('venda-pagamento').value;
+  const clienteId=document.getElementById('venda-cliente').value||null;
+  if(!confirm(`Confirmar venda de R$ ${total.toFixed(2)} via ${pagamento}?`)) return;
   loading(true);
-  await sb.from('baterias').insert({tipo:cat,amp,qtd,preco,obs});
+  // Baixar estoque
+  for(const item of carrinho){
+    const b=bateriasData.find(x=>x.id===item.id);
+    if(b) await sb.from('baterias').update({qtd:b.qtd-item.qtd}).eq('id',item.id);
+  }
+  // Registrar no financeiro
+  const desc=carrinho.map(x=>`${x.qtd}x ${x.amp} ${x.marca||''}`).join(', ');
+  if(total>0){
+    await sb.from('lancamentos').insert({
+      tipo:'entrada',
+      data:new Date().toISOString().slice(0,10),
+      descricao:`Venda: ${desc} (${pagamento})`,
+      valor:total
+    });
+  }
   await carregarBaterias();
-  closeModal('modal-bat-nova-cat');
-  ['nc-cat','nc-amp','nc-qtd','nc-preco','nc-obs'].forEach(id=>document.getElementById(id).value='');
-  toast('✅ Categoria salva!');
+  carrinho=[];
+  renderCarrinho();
+  renderVendaLista();
+  loading(false);
+  toast('✅ Venda finalizada!');
+  setTimeout(()=>goPage('dashboard'),1000);
 }
 
 // ===== PRODUTOS =====
 let produtosData=[];
 
-async function carregarProdutos(filtro='') {
+document.getElementById('prod-nome').addEventListener('change',function(){
+  document.getElementById('prod-custom-group').style.display=this.value==='outro'?'flex':'none';
+});
+
+async function carregarProdutos(filtro=''){
   loading(true);
   const {data}=await sb.from('produtos').select('*').order('id',{ascending:false});
   loading(false);
@@ -782,9 +913,7 @@ async function carregarProdutos(filtro='') {
   renderProdutos(filtro);
 }
 
-document.getElementById('prod-nome').addEventListener('change',function(){document.getElementById('prod-custom-group').style.display=this.value==='outro'?'flex':'none';});
-
-async function salvarProduto() {
+async function salvarProduto(){
   let nome=document.getElementById('prod-nome').value;
   if(nome==='outro') nome=document.getElementById('prod-custom').value.trim();
   const cat=document.getElementById('prod-cat').value.trim()||'Geral';
@@ -802,13 +931,13 @@ async function salvarProduto() {
   toast('✅ Produto salvo!');
 }
 
-function renderProdutos(filtro='') {
+function renderProdutos(filtro=''){
   const lista=produtosData.filter(p=>!filtro||p.nome.toLowerCase().includes(filtro.toLowerCase())||p.cat.toLowerCase().includes(filtro.toLowerCase()));
   const tbody=document.getElementById('produtos-tbody');
   const cards=document.getElementById('produtos-cards');
   if(!lista.length){
-    tbody.innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-icon">📦</div>Nenhum produto encontrado</div></td></tr>';
-    cards.innerHTML='<div class="empty"><div class="empty-icon">📦</div>Nenhum produto encontrado</div>';
+    tbody.innerHTML='<tr><td colspan="6"><div class="empty"><div class="empty-icon">📦</div>Nenhum produto</div></td></tr>';
+    cards.innerHTML='<div class="empty"><div class="empty-icon">📦</div>Nenhum produto</div>';
     return;
   }
   tbody.innerHTML=lista.map(p=>`<tr>
@@ -831,19 +960,19 @@ function renderProdutos(filtro='') {
     </div>`).join('');
 }
 
-async function deletarProduto(id) {
+async function deletarProduto(id){
   if(!confirm('Remover produto?')) return;
   loading(true);
   await sb.from('produtos').delete().eq('id',id);
   await carregarProdutos();
   toast('🗑 Produto removido!');
 }
-function filtrarProdutos(v){ renderProdutos(v); }
+function filtrarProdutos(v){renderProdutos(v);}
 
 // ===== FINANCEIRO =====
 let lancamentosData=[];
 
-async function carregarFinanceiro() {
+async function carregarFinanceiro(){
   loading(true);
   const {data}=await sb.from('lancamentos').select('*').order('data',{ascending:false});
   loading(false);
@@ -852,7 +981,7 @@ async function carregarFinanceiro() {
   updateTotaisFinanceiro();
 }
 
-async function salvarLancamento() {
+async function salvarLancamento(){
   const tipo=document.getElementById('fin-tipo').value;
   const data=document.getElementById('fin-data').value;
   const descricao=document.getElementById('fin-desc').value.trim();
@@ -866,12 +995,12 @@ async function salvarLancamento() {
   toast('✅ Lançamento salvo!');
 }
 
-function renderLancamentos() {
+function renderLancamentos(){
   const tbody=document.getElementById('fin-tbody');
   const cards=document.getElementById('fin-cards');
   if(!lancamentosData.length){
-    tbody.innerHTML='<tr><td colspan="5"><div class="empty"><div class="empty-icon">💰</div>Nenhum lançamento ainda</div></td></tr>';
-    cards.innerHTML='<div class="empty"><div class="empty-icon">💰</div>Nenhum lançamento ainda</div>';
+    tbody.innerHTML='<tr><td colspan="5"><div class="empty"><div class="empty-icon">💰</div>Nenhum lançamento</div></td></tr>';
+    cards.innerHTML='<div class="empty"><div class="empty-icon">💰</div>Nenhum lançamento</div>';
     return;
   }
   tbody.innerHTML=lancamentosData.map(l=>`<tr>
@@ -893,7 +1022,7 @@ function renderLancamentos() {
     </div>`).join('');
 }
 
-function updateTotaisFinanceiro() {
+function updateTotaisFinanceiro(){
   const ent=lancamentosData.filter(l=>l.tipo==='entrada').reduce((s,l)=>s+Number(l.valor),0);
   const sai=lancamentosData.filter(l=>l.tipo==='saida').reduce((s,l)=>s+Number(l.valor),0);
   const sal=ent-sai;
@@ -904,7 +1033,7 @@ function updateTotaisFinanceiro() {
   el.style.color=sal>=0?'var(--green)':'var(--red)';
 }
 
-async function deletarLancamento(id) {
+async function deletarLancamento(id){
   if(!confirm('Remover lançamento?')) return;
   loading(true);
   await sb.from('lancamentos').delete().eq('id',id);
@@ -915,7 +1044,7 @@ async function deletarLancamento(id) {
 // ===== CLIENTES =====
 let clientesData=[];
 
-async function carregarClientes(filtro='') {
+async function carregarClientes(filtro=''){
   loading(true);
   const {data}=await sb.from('clientes').select('*').order('id',{ascending:false});
   loading(false);
@@ -923,7 +1052,7 @@ async function carregarClientes(filtro='') {
   renderClientes(filtro);
 }
 
-async function salvarCliente() {
+async function salvarCliente(){
   const nome=document.getElementById('cli-nome').value.trim();
   const tel=document.getElementById('cli-tel').value.trim();
   const veiculo=document.getElementById('cli-veiculo').value.trim();
@@ -939,13 +1068,13 @@ async function salvarCliente() {
   toast('✅ Cliente salvo!');
 }
 
-function renderClientes(filtro='') {
+function renderClientes(filtro=''){
   const lista=clientesData.filter(c=>!filtro||c.nome.toLowerCase().includes(filtro.toLowerCase())||c.tel.includes(filtro)||c.veiculo.toLowerCase().includes(filtro.toLowerCase()));
   const tbody=document.getElementById('clientes-tbody');
   const cards=document.getElementById('clientes-cards');
   if(!lista.length){
-    tbody.innerHTML='<tr><td colspan="7"><div class="empty"><div class="empty-icon">👥</div>Nenhum cliente encontrado</div></td></tr>';
-    cards.innerHTML='<div class="empty"><div class="empty-icon">👥</div>Nenhum cliente encontrado</div>';
+    tbody.innerHTML='<tr><td colspan="7"><div class="empty"><div class="empty-icon">👥</div>Nenhum cliente</div></td></tr>';
+    cards.innerHTML='<div class="empty"><div class="empty-icon">👥</div>Nenhum cliente</div>';
     return;
   }
   tbody.innerHTML=lista.map(c=>{const s=garantiaStatus(c.garantia);return`<tr>
@@ -971,28 +1100,30 @@ function renderClientes(filtro='') {
     </div>`;}).join('');
 }
 
-async function deletarCliente(id) {
+async function deletarCliente(id){
   if(!confirm('Remover cliente?')) return;
   loading(true);
   await sb.from('clientes').delete().eq('id',id);
   await carregarClientes();
   toast('🗑 Cliente removido!');
 }
-function filtrarClientes(v){ renderClientes(v); }
+function filtrarClientes(v){renderClientes(v);}
 
 // ===== DASHBOARD =====
-async function carregarDashboard() {
+async function carregarDashboard(){
   loading(true);
-  const [rb,rp,rc,rl]=await Promise.all([
+  const hoje=new Date().toISOString().slice(0,10);
+  const [rb,rp,rc,rl,rv]=await Promise.all([
     sb.from('baterias').select('qtd'),
     sb.from('produtos').select('id'),
     sb.from('clientes').select('*'),
     sb.from('lancamentos').select('tipo,valor'),
+    sb.from('lancamentos').select('id').eq('tipo','entrada').gte('data',hoje),
   ]);
   loading(false);
   const totalBat=(rb.data||[]).reduce((s,b)=>s+b.qtd,0);
   document.getElementById('dash-bat').textContent=totalBat;
-  document.getElementById('dash-prod').textContent=(rp.data||[]).length;
+  document.getElementById('dash-vendas').textContent=(rv.data||[]).length;
   document.getElementById('dash-cli').textContent=(rc.data||[]).length;
   const ent=(rl.data||[]).filter(l=>l.tipo==='entrada').reduce((s,l)=>s+Number(l.valor),0);
   const sai=(rl.data||[]).filter(l=>l.tipo==='saida').reduce((s,l)=>s+Number(l.valor),0);
@@ -1000,7 +1131,6 @@ async function carregarDashboard() {
   const elS=document.getElementById('dash-saldo');
   elS.textContent='R$'+sal.toFixed(0);
   elS.style.color=sal>=0?'var(--accent)':'var(--red)';
-  // garantias
   const hj=new Date(); hj.setHours(0,0,0,0);
   const prox=(rc.data||[]).filter(c=>{const d=new Date(c.garantia+'T12:00:00');const df=Math.ceil((d-hj)/86400000);return df>=0&&df<=30;});
   const tbody=document.getElementById('dash-garantia-body');
@@ -1015,16 +1145,9 @@ async function carregarDashboard() {
 }
 
 // ===== INIT =====
-document.getElementById('bu-amp').addEventListener('change',function(){document.getElementById('bu-amp-custom-group').style.display=this.value==='outro'?'flex':'none';});
-
-async function iniciarApp() {
-  try {
-    await carregarDashboard();
-    await carregarBaterias();
-  } catch(e) {
-    loading(false);
-    console.error('Erro ao iniciar:', e);
-  }
+async function iniciarApp(){
+  await carregarDashboard();
+  await carregarBaterias();
 }
 </script>
 </body>
