@@ -287,6 +287,7 @@
           <button class="tab active" onclick="batTab('carro')">🚗 Carro</button>
           <button class="tab" onclick="batTab('moto')">🏍️ Moto</button>
           <button class="tab" onclick="batTab('outras')">🔌 Outras</button>
+        <button class="tab" onclick="batTab('usadas')">♻️ Usadas</button>
         </div>
         <div id="bat-carro">
           <div class="section">
@@ -300,7 +301,13 @@
             <div class="section-body"><div class="amper-grid" id="grid-moto"></div></div>
           </div>
         </div>
-        <div id="bat-outras" style="display:none">
+        <div id="bat-usadas" style="display:none">
+        <div class="section">
+          <div class="section-header"><span class="section-title"><span class="dot"></span> Baterias Usadas</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat-usada')">+ Adicionar</button></div>
+          <div class="section-body"><div class="amper-grid" id="grid-usadas"></div></div>
+        </div>
+      </div>
+      <div id="bat-outras" style="display:none">
           <div class="section">
             <div class="section-header"><span class="section-title"><span class="dot"></span> Outras Baterias</span><button class="btn btn-primary btn-sm" onclick="openModal('modal-bat-nova-cat')">+ Nova Categoria</button></div>
             <div class="section-body" id="outras-body"><div class="empty"><div class="empty-icon">🔌</div>Nenhuma categoria ainda.</div></div>
@@ -379,7 +386,10 @@
       <div class="form-group"><label>Quantidade</label><input type="number" id="bc-qtd" placeholder="0" min="0" inputmode="numeric"></div>
       <div class="form-group"><label>Preço (R$)</label><input type="number" id="bc-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
     </div>
-    <div class="form-group" style="margin-bottom:16px"><label>Observação</label><input type="text" id="bc-obs" placeholder="Marca, modelo..."></div>
+    <div class="form-row">
+      <div class="form-group"><label>Marca</label><input type="text" id="bc-marca" placeholder="Ex: Heliar, Moura..."></div>
+      <div class="form-group"><label>Descrição</label><input type="text" id="bc-obs" placeholder="Ex: Selada, Premium..."></div>
+    </div>
     <button class="btn btn-primary" style="width:100%" onclick="salvarBatCarro()">Salvar</button>
   </div>
 </div>
@@ -398,7 +408,10 @@
       <div class="form-group"><label>Quantidade</label><input type="number" id="bm-qtd" placeholder="0" min="0" inputmode="numeric"></div>
       <div class="form-group"><label>Preço (R$)</label><input type="number" id="bm-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
     </div>
-    <div class="form-group" style="margin-bottom:16px"><label>Observação</label><input type="text" id="bm-obs" placeholder="Marca, modelo..."></div>
+    <div class="form-row">
+      <div class="form-group"><label>Marca</label><input type="text" id="bm-marca" placeholder="Ex: Yuasa, Moura..."></div>
+      <div class="form-group"><label>Descrição</label><input type="text" id="bm-obs" placeholder="Ex: Selada, Standard..."></div>
+    </div>
     <button class="btn btn-primary" style="width:100%" onclick="salvarBatMoto()">Salvar</button>
   </div>
 </div>
@@ -469,6 +482,36 @@
     </div>
     <div class="form-group" style="margin-bottom:16px"><label>Observação</label><input type="text" id="cli-obs" placeholder="Opcional"></div>
     <button class="btn btn-primary" style="width:100%" onclick="salvarCliente()">Salvar</button>
+  </div>
+</div>
+
+<!-- Modal Bateria Usada -->
+<div class="modal-overlay" id="modal-bat-usada">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header"><h3>♻️ Bateria Usada</h3><button class="close-btn" onclick="closeModal('modal-bat-usada')">✕</button></div>
+    <div class="form-row">
+      <div class="form-group"><label>Amperagem</label>
+        <select id="bu-amp">
+          <option value="45A">45A - Carro</option><option value="50A">50A - Carro</option>
+          <option value="60A">60A - Carro</option><option value="70A">70A - Carro</option>
+          <option value="EFB">EFB - Carro</option><option value="6A">6A - Moto</option>
+          <option value="7A">7A - Moto</option><option value="8A">8A - Moto</option>
+          <option value="10A">10A - Moto</option><option value="12A">12A - Moto</option>
+          <option value="outro">Outro</option>
+        </select>
+      </div>
+      <div class="form-group" id="bu-amp-custom-group" style="display:none"><label>Especifique</label><input type="text" id="bu-amp-custom" placeholder="Ex: 80A"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Marca</label><input type="text" id="bu-marca" placeholder="Ex: Heliar, Moura..."></div>
+      <div class="form-group"><label>Quantidade</label><input type="number" id="bu-qtd" placeholder="0" min="0" inputmode="numeric"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Preço (R$)</label><input type="number" id="bu-preco" placeholder="0,00" step="0.01" inputmode="decimal"></div>
+      <div class="form-group"><label>Descrição</label><input type="text" id="bu-obs" placeholder="Ex: Boa, conservada..."></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="salvarBatUsada()">Salvar</button>
   </div>
 </div>
 
@@ -552,6 +595,7 @@ function openModal(id) {
 function closeModal(id){ document.getElementById(id).classList.remove('open'); }
 document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
 
+
 // ===== BATERIAS =====
 let bateriasData=[];
 
@@ -562,12 +606,51 @@ async function carregarBaterias() {
   bateriasData=data||[];
   renderBateriasCarro();
   renderBateriasMoto();
+  renderBateriasUsadas();
   renderOutras();
 }
 
 function batTab(t) {
-  ['carro','moto','outras'].forEach(x=>document.getElementById('bat-'+x).style.display=x===t?'block':'none');
-  document.querySelectorAll('.tab').forEach((tab,i)=>tab.classList.toggle('active',['carro','moto','outras'][i]===t));
+  ['carro','moto','outras','usadas'].forEach(x=>document.getElementById('bat-'+x).style.display=x===t?'block':'none');
+  document.querySelectorAll('.tab').forEach((tab,i)=>tab.classList.toggle('active',['carro','moto','outras','usadas'][i]===t));
+}
+
+
+function renderBateriasUsadas() {
+  const usadas=bateriasData.filter(b=>b.tipo==='usada');
+  const grid=document.getElementById('grid-usadas');
+  if(!usadas.length){
+    grid.innerHTML='<div class="empty"><div class="empty-icon">♻️</div>Nenhuma bateria usada cadastrada.</div>';
+    return;
+  }
+  grid.innerHTML=usadas.map(b=>`
+    <div class="amper-card" onclick="editarBat('usada','${b.amp}')">
+      <div class="amper-val">${b.amp}</div>
+      <div class="amper-label" style="color:var(--accent)">Usada</div>
+      <div class="amper-stock" style="color:${b.qtd>0?'var(--green)':'var(--red)'}">${b.qtd} un</div>
+      ${b.preco>0?`<div style="font-size:10px;color:var(--muted);margin-top:3px">R$${Number(b.preco).toFixed(2)}</div>`:''}
+      ${b.obs?`<div style="font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.obs}</div>`:''}
+    </div>`).join('');
+}
+
+async function salvarBatUsada() {
+  let amp=document.getElementById('bu-amp').value;
+  if(amp==='outro') amp=document.getElementById('bu-amp-custom').value.trim();
+  const marca=document.getElementById('bu-marca').value;
+  const qtd=parseInt(document.getElementById('bu-qtd').value)||0;
+  const preco=parseFloat(document.getElementById('bu-preco').value)||0;
+  const obs=document.getElementById('bu-obs').value;
+  if(!amp) return alert('Informe a amperagem.');
+  const obsCompleto=[marca,obs].filter(Boolean).join(' · ');
+  loading(true);
+  const ex=bateriasData.find(b=>b.tipo==='usada'&&b.amp===amp);
+  if(ex) await sb.from('baterias').update({qtd:ex.qtd+qtd,preco:preco||ex.preco,obs:obsCompleto||ex.obs}).eq('id',ex.id);
+  else await sb.from('baterias').insert({tipo:'usada',amp,qtd,preco,obs:obsCompleto});
+  await carregarBaterias();
+  closeModal('modal-bat-usada');
+  ['bu-qtd','bu-preco','bu-obs','bu-amp-custom','bu-marca'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('bu-amp-custom-group').style.display='none';
+  toast('✅ Bateria usada salva!');
 }
 
 function renderBateriasCarro() {
@@ -579,6 +662,7 @@ function renderBateriasCarro() {
       <div class="amper-val">${b.amp}</div><div class="amper-label">Carro</div>
       <div class="amper-stock" style="color:${b.qtd>0?'var(--green)':'var(--red)'}">${b.qtd} un</div>
       ${b.preco>0?`<div style="font-size:10px;color:var(--muted);margin-top:3px">R$${Number(b.preco).toFixed(2)}</div>`:''}
+      ${b.obs?`<div style="font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.obs}</div>`:''}
     </div>`).join('');
 }
 
@@ -591,6 +675,7 @@ function renderBateriasMoto() {
       <div class="amper-val">${b.amp}</div><div class="amper-label">Moto</div>
       <div class="amper-stock" style="color:${b.qtd>0?'var(--green)':'var(--red)'}">${b.qtd} un</div>
       ${b.preco>0?`<div style="font-size:10px;color:var(--muted);margin-top:3px">R$${Number(b.preco).toFixed(2)}</div>`:''}
+      ${b.obs?`<div style="font-size:10px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${b.obs}</div>`:''}
     </div>`).join('');
 }
 
@@ -630,6 +715,7 @@ async function editarBat(tipo, amp) {
 }
 
 document.getElementById('bc-amp').addEventListener('change',function(){document.getElementById('bc-amp-custom-group').style.display=this.value==='outro'?'flex':'none';});
+
 document.getElementById('bm-amp').addEventListener('change',function(){document.getElementById('bm-amp-custom-group').style.display=this.value==='outro'?'flex':'none';});
 
 async function salvarBatCarro() {
@@ -638,14 +724,16 @@ async function salvarBatCarro() {
   const qtd=parseInt(document.getElementById('bc-qtd').value)||0;
   const preco=parseFloat(document.getElementById('bc-preco').value)||0;
   const obs=document.getElementById('bc-obs').value;
+  const marca=document.getElementById('bc-marca').value;
   if(!amp) return alert('Informe a amperagem.');
   loading(true);
+  const obsCompleto=[marca,obs].filter(Boolean).join(' · ');
   const ex=bateriasData.find(b=>b.tipo==='carro'&&b.amp===amp);
-  if(ex) await sb.from('baterias').update({qtd:ex.qtd+qtd,preco:preco||ex.preco,obs:obs||ex.obs}).eq('id',ex.id);
-  else await sb.from('baterias').insert({tipo:'carro',amp,qtd,preco,obs});
+  if(ex) await sb.from('baterias').update({qtd:ex.qtd+qtd,preco:preco||ex.preco,obs:obsCompleto||ex.obs}).eq('id',ex.id);
+  else await sb.from('baterias').insert({tipo:'carro',amp,qtd,preco,obs:obsCompleto});
   await carregarBaterias();
   closeModal('modal-bat-carro');
-  ['bc-qtd','bc-preco','bc-obs','bc-amp-custom'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['bc-qtd','bc-preco','bc-obs','bc-amp-custom','bc-marca'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   document.getElementById('bc-amp-custom-group').style.display='none';
   toast('✅ Bateria salva!');
 }
@@ -656,11 +744,13 @@ async function salvarBatMoto() {
   const qtd=parseInt(document.getElementById('bm-qtd').value)||0;
   const preco=parseFloat(document.getElementById('bm-preco').value)||0;
   const obs=document.getElementById('bm-obs').value;
+  const marca=document.getElementById('bm-marca').value;
+  const obsCompleto=[marca,obs].filter(Boolean).join(' · ');
   if(!amp) return alert('Informe a amperagem.');
   loading(true);
   const ex=bateriasData.find(b=>b.tipo==='moto'&&b.amp===amp);
-  if(ex) await sb.from('baterias').update({qtd:ex.qtd+qtd,preco:preco||ex.preco,obs:obs||ex.obs}).eq('id',ex.id);
-  else await sb.from('baterias').insert({tipo:'moto',amp,qtd,preco,obs});
+  if(ex) await sb.from('baterias').update({qtd:ex.qtd+qtd,preco:preco||ex.preco,obs:obsCompleto||ex.obs}).eq('id',ex.id);
+  else await sb.from('baterias').insert({tipo:'moto',amp,qtd,preco,obs:obsCompleto});
   await carregarBaterias();
   closeModal('modal-bat-moto');
   toast('✅ Bateria salva!');
@@ -925,9 +1015,16 @@ async function carregarDashboard() {
 }
 
 // ===== INIT =====
+document.getElementById('bu-amp').addEventListener('change',function(){document.getElementById('bu-amp-custom-group').style.display=this.value==='outro'?'flex':'none';});
+
 async function iniciarApp() {
-  await carregarDashboard();
-  await carregarBaterias();
+  try {
+    await carregarDashboard();
+    await carregarBaterias();
+  } catch(e) {
+    loading(false);
+    console.error('Erro ao iniciar:', e);
+  }
 }
 </script>
 </body>
